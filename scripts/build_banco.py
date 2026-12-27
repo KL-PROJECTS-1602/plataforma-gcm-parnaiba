@@ -14,6 +14,10 @@ def extra(mod, nome):
 NOVAS = {s: extra('novas_' + s.lower(), 'Q') for s in ['LP', 'RLM', 'TI', 'CR', 'LM', 'CTB', 'DA', 'DC', 'DP', 'DH']}
 COMENT = {}
 FORA = []
+# porquês das autorais antigas: id -> 5 textos na ordem original das alternativas (vazio na correta); ARM = armadilhas do banco inicial
+PORQUE_ANT, ARM_ANT = {}, {}
+if os.path.exists('/home/claude/autorais/porque_antigas.py'):
+    _m = importlib.import_module('porque_antigas'); PORQUE_ANT = _m.P; ARM_ANT = getattr(_m, 'ARM', {})
 # Dados que estão em imagem no PDF da prova e não saem na leitura do texto (conferidos na página do caderno)
 REMENDOS = {
     'ig-portocalvo-15': [('Os dados foram organizados da seguinte forma: Na célula B8',
@@ -117,21 +121,29 @@ MAPA_ANEXO = {'dp-0001': ('DP', 'ilicitude'), 'dp-0002': ('DP', 'adm'), 'dp-0003
               'dp-0005': ('DP', 'liberdade'), 'cc-0001': ('DC', 'seg'), 'cc-0002': ('DC', 'art5'), 'cc-0003': ('DC', 'art5'),
               'dh-0001': ('DH', 'flagrante'), 'dh-0002': ('DH', 'preso'), 'dh-0003': ('DH', 'cadh'), 'da-0001': ('DA', 'resp'),
               'da-0002': ('DA', 'policia'), 'da-0003': ('DA', 'bens'), 'ct-0001': ('CTB', 'prelim'), 'ct-0002': ('CTB', 'crimes')}
+# Atualização conferida: a Lei nº 14.994/2024 mudou a pena do art. 24-A da Lei Maria da Penha (antes, detenção de 3 meses a 2 anos)
+REMENDO_PL = {'dp-0003': dict(
+    alternativas=['A) A pena é de reclusão, de 2 a 5 anos, e multa.', 'B) A pena é de reclusão, de 1 a 4 anos.', 'C) A única sanção prevista é a multa.',
+                  'D) A pena é de detenção, de 3 meses a 2 anos.', 'E) A conduta é punida apenas com advertência.'],
+    comentario='Desde a Lei nº 14.994/2024, o art. 24-A prevê reclusão de dois a cinco anos e multa para quem descumpre decisão judicial que defere medida protetiva de urgência. A redação anterior previa detenção de três meses a dois anos.')}
 for q in anexo['questoes']:
+    if q['id'] in REMENDO_PL: q = dict(q, **REMENDO_PL[q['id']])
     s, k = MAPA_ANEXO[q['id']]
     alts = [re.sub(r'^[A-E]\)\s*', '', a) for a in q['alternativas']]
     banco.append({'id': 'pl-' + q['id'], 'disciplina': DISC[s], 'sigla': s, 'topico': T[s][k], 'tipo': 'multipla_escolha',
                   'dificuldade': {'facil': 'facil', 'medio': 'medio', 'dificil': 'dificil'}[q['dificuldade']], 'texto': '',
                   'enunciado': q['enunciado'], 'alternativas': alts, 'gabarito': q['gabarito'], 'base_legal': q['base_legal'],
-                  'comentario': q['comentario'], 'armadilha': '', 'origem': 'Autoral (banco inicial do projeto)',
+                  'comentario': q['comentario'], 'armadilha': ARM_ANT.get('pl-' + q['id'], ''), 'origem': 'Autoral (banco inicial do projeto)',
                   'fonte_tipo': 'autoral', 'revisada': False, 'banca_estilo': 'Igeduc'})
+    pq_ = PORQUE_ANT.get('pl-' + q['id'])
+    if pq_:
+        assert len(pq_) == 5, q['id']; gi_ = LET.index(q['gabarito'])
+        banco[-1]['porque'] = [w or (q['comentario'] if j == gi_ else '') for j, w in enumerate(pq_)]
+        assert all(banco[-1]['porque']), ('porquê vazio', q['id'])
 
 # 3) Autorais desta montagem
 DIF = {'f': 'facil', 'm': 'medio', 'd': 'dificil'}
 ANTIGAS = {'CTB': CTB, 'DA': DA, 'DC': DC, 'DH': DH, 'DP': DP, 'TI': TI, 'LM': LM, 'CR': CR}
-PORQUE_ANT = {}
-if os.path.exists('/home/claude/autorais/porque_antigas.py'):
-    PORQUE_ANT = importlib.import_module('porque_antigas').P
 for sigla in ['LP', 'RLM', 'TI', 'CR', 'LM', 'CTB', 'DA', 'DC', 'DP', 'DH']:
     lst = list(ANTIGAS.get(sigla, [])) + NOVAS[sigla]
     for i, q in enumerate(lst, 1):
