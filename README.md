@@ -4,9 +4,12 @@ Plataforma de estudo para o concurso de **Guarda Civil Municipal de Parnaíba (P
 
 ## Como abrir
 
-- **Arquivo único:** `Plataforma-GCM-Parnaiba.html` abre direto no navegador, também sem internet. O progresso fica salvo no próprio navegador.
-- **Versão com cadastro e IA:** a mesma página, aberta como artefato no Claude, salva o progresso na conta de cada pessoa, mostra o painel da turma à administradora e gera questões com IA.
-- **Pasta `plataforma/`:** `index.html` carrega `banco.json`, `edital.json` e `leis.json` (sirva a pasta por HTTP, por exemplo com GitHub Pages).
+- **GitHub Pages:** https://kl-projects-1602.github.io/plataforma-gcm-parnaiba/ (o `index.html` da raiz é o arquivo único). O progresso fica salvo no navegador de cada aluno. O cadastro e o botão **Enviar meu progresso** (página Progresso) mandam os dados para a coordenação pelo Formspree (`https://formspree.io/f/xbdvalgj`).
+- **Arquivo único:** `Plataforma-GCM-Parnaiba.html` abre direto no navegador, também sem internet. Para refazê-lo depois de mudar a pasta `plataforma/`: `python3 scripts/build_standalone.py plataforma/ Plataforma-GCM-Parnaiba.html` e copie para `index.html`.
+- **Versão com cadastro na conta e IA:** a mesma página, aberta como artefato no Claude, salva o progresso na conta de cada pessoa, mostra o painel da turma à administradora e gera questões com IA. Lá o Formspree não é usado.
+- **Pasta `plataforma/`:** `index.html` carrega `banco.json`, `edital.json` e `leis.json` (também servida pelo Pages em `/plataforma/`).
+
+Questões com IA só funcionam dentro do Claude. O plano gratuito do Formspree recebe 50 envios por mês.
 
 ## O que tem
 

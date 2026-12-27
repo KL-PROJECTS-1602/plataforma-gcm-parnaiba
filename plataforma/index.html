@@ -206,6 +206,25 @@ async function flush(){
 }
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
 
+/* ---------- Formspree: só fora do Claude (GitHub Pages ou arquivo aberto no navegador) ---------- */
+const FORMSPREE='https://formspree.io/f/xbdvalgj';
+const foraDoClaude=()=>!window.claude;
+async function enviarFormspree(dados){
+  const r=await withTimeout(fetch(FORMSPREE,{method:'POST',headers:{'Accept':'application/json','Content-Type':'application/json'},body:JSON.stringify(dados)}),15000);
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return true;
+}
+function dadosPessoa(){const p=S.data.perfil||{};const o={nome:p.nome||'',meta:p.meta||''};if(p.email&&/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(p.email))o.email=p.email;return o}
+function resumoProgresso(){
+  const st=statsDisc();let a=0,t=0;for(const k in st){a+=st[k].a;t+=st[k].t}
+  const pv=S.data.hist.filter(h=>h.tipo==='prova');
+  const p=S.data.plano;const pf=p?Object.values(p.feito||{}).filter(v=>v>=p.qpd).length:0;
+  return{respondidas:t,acerto:t?Math.round(a/t*100)+'%':'—',provas_completas:pv.length,
+    melhor_nota:pv.length?fmtN(pv.reduce((m,h)=>Math.max(m,h.nota),0)):'—',ultima_nota:pv.length?fmtN(pv[pv.length-1].nota):'—',
+    dias_seguidos:sequencia(),dias_do_plano_cumpridos:pf,recorde_jogo_do_milhao:money(S.data.milhao.melhor||0),
+    por_disciplina:D().map(d=>{const x=st[d.sigla];return d.nome+': '+(x.t?Math.round(x.a/x.t*100)+'% de '+x.t:'—')}).join('\n')};
+}
+
 async function initCaps(){
   const use=n=>{try{return Promise.resolve(window.claude?.use?.(n)).catch(()=>null)}catch(e){return Promise.resolve(null)}};
   use('sample').then(s=>{S.sample=s||null;render()});
@@ -356,15 +375,19 @@ function sequencia(){let n=0;const d=new Date();if(!S.data.dias[dkey(d)])d.setDa
 function rCad(){
   const p=S.data.perfil||{};
   $('#cad-box').innerHTML=`<div class="card" style="max-width:640px"><h2>${S.data.perfil?'Seu cadastro':'Cadastre-se para salvar seu avanço'}</h2>
-  <p class="muted">${S.remote?'Seu progresso fica salvo na sua conta e abre em qualquer aparelho.':'Sem conexão com o banco de dados: o progresso ficará só neste navegador até a próxima abertura conectada.'}</p>
+  <p class="muted">${S.remote?'Seu progresso fica salvo na sua conta e abre em qualquer aparelho.':foraDoClaude()?'Seu progresso fica salvo neste navegador: use sempre o mesmo aparelho e o mesmo navegador, ou guarde um backup na página Progresso. O cadastro é enviado à coordenação da plataforma.':'Sem conexão com o banco de dados: o progresso ficará só neste navegador até a próxima abertura conectada.'}</p>
   <form id="fcad"><label for="c-nome">Nome completo</label><input id="c-nome" required maxlength="80" value="${esc(p.nome||'')}">
   <label for="c-email">E-mail (opcional)</label><input id="c-email" type="email" maxlength="120" value="${esc(p.email||'')}">
   <label for="c-meta">Meta de pontos na prova objetiva</label><input id="c-meta" type="number" min="60" max="100" step="1" value="${p.meta||75}">
-  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="c-ok" type="checkbox" style="width:22px;min-height:22px" ${p.nome?'checked':''} required> <span>Concordo que a administradora da plataforma veja meu nome, e-mail e desempenho para acompanhar a turma.</span></label>
+  <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input id="c-ok" type="checkbox" style="width:22px;min-height:22px" ${p.nome?'checked':''} required> <span>Concordo que a coordenação da plataforma receba meu nome, e-mail e desempenho para acompanhar a turma.</span></label>
   <div class="row" style="margin-top:14px"><button class="pri" type="submit">${S.data.perfil?'Salvar':'Criar meu cadastro'}</button></div></form></div>`;
   $('#fcad').onsubmit=e=>{e.preventDefault();
     S.data.perfil={nome:$('#c-nome').value.trim(),email:$('#c-email').value.trim(),meta:Math.min(100,Math.max(60,+$('#c-meta').value||75)),criadoEm:p.criadoEm||Date.now()};
-    save();flush();setSync(S.remote?'cadastro salvo':'cadastro salvo neste navegador');go('inicio')};
+    save();flush();setSync(S.remote?'cadastro salvo':'cadastro salvo neste navegador');
+    if(foraDoClaude()){const novo=!p.nome;enviarFormspree(Object.assign({_subject:'GCM Parnaíba: '+(novo?'novo cadastro':'cadastro atualizado')+' de '+S.data.perfil.nome,tipo:novo?'cadastro':'cadastro atualizado',data:new Date().toLocaleString('pt-BR')},dadosPessoa()))
+      .then(()=>{S.data.cadastroEnviado=Date.now();saveLocal();setSync('cadastro salvo e enviado à coordenação')})
+      .catch(()=>setSync('cadastro salvo neste navegador; o envio à coordenação falhou'))}
+    go('inicio')};
 }
 
 /* ---------- prova completa ---------- */
@@ -711,7 +734,13 @@ function rProg(){
   <div class="card"><h3>Revisão</h3><p>${err.length} questões erradas na última tentativa.</p><div class="row"><button class="pri" id="pg-err" ${err.length?'':'disabled'}>Treinar as erradas</button></div>
   <h3 style="margin-top:16px">Cópia de segurança</h3><p class="small muted">${S.remote?'Seu progresso já fica salvo na sua conta. ':''}Copie o backup para guardar em outro lugar (por exemplo, numa pasta do seu Mac) ou cole um backup para restaurar.</p>
   <div class="row"><button id="pg-cp">Copiar backup</button><button id="pg-rs">Restaurar backup</button></div><textarea id="pg-tx" rows="3" hidden placeholder="Cole aqui o backup e clique em Restaurar backup de novo"></textarea><p class="small" id="pg-msg"></p>
+  ${foraDoClaude()?`<h3 style="margin-top:16px">Enviar à coordenação</h3><p class="small muted">Manda um resumo do seu desempenho (acertos por disciplina, provas, plano) para quem acompanha a turma.${S.data.ultimoEnvio?' Último envio: '+new Date(S.data.ultimoEnvio).toLocaleString('pt-BR')+'.':''}</p><div class="row"><button id="pg-env" ${S.data.perfil?'':'disabled'}>Enviar meu progresso</button></div><p class="small" id="pg-env-msg">${S.data.perfil?'':'Faça o cadastro para poder enviar.'}</p>`:''}
   <p class="small muted">${S.data.perfil?`Cadastro: ${esc(S.data.perfil.nome)}. <a href="#cadastro">Editar</a>`:'<a href="#cadastro">Fazer cadastro</a>'}</p></div></div>`;
+  const env=$('#pg-env');if(env)env.onclick=async()=>{env.disabled=true;$('#pg-env-msg').textContent='Enviando…';
+    try{await enviarFormspree(Object.assign({_subject:'GCM Parnaíba: progresso de '+S.data.perfil.nome,tipo:'progresso',data:new Date().toLocaleString('pt-BR')},dadosPessoa(),resumoProgresso()));
+      S.data.ultimoEnvio=Date.now();saveLocal();$('#pg-env-msg').textContent='Progresso enviado.'}
+    catch(e){$('#pg-env-msg').textContent='Não foi possível enviar agora. Verifique a internet e tente de novo.'}
+    env.disabled=false};
   $('#pg-err').onclick=()=>{S.sess={tipo:'treino',fila:shuffle(err).slice(0,30).map(q=>q.id),i:0,resp:{},titulo:'Revisão das erradas'};guardaSess();go('treino')};
   $('#pg-cp').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(S.data));$('#pg-msg').textContent='Backup copiado. Cole num arquivo de texto para guardar.'}catch(e){$('#pg-tx').hidden=false;$('#pg-tx').value=JSON.stringify(S.data);$('#pg-msg').textContent='Copie o texto acima manualmente.'}};
   $('#pg-rs').onclick=()=>{const tx=$('#pg-tx');if(tx.hidden||!tx.value){tx.hidden=false;tx.value='';tx.focus();return}
@@ -740,7 +769,7 @@ async function rAdmin(){
       const pf=x.plano?Object.entries(x.plano.feito||{}).filter(([k,v])=>v>=x.plano.qpd).length:0;
       return{nome:x.perfil?.nome||'(sem cadastro)',email:x.perfil?.email||'',meta:x.perfil?.meta||'',at:x.atualizadoEm||0,t,pc:t?Math.round(a/t*100):0,provas:pv.length,melhor:pv.reduce((m,h)=>Math.max(m,h.nota),0),pf}}).sort((a,b)=>b.at-a.at);
     box.innerHTML=`<h2>Turma cadastrada: ${rows.length} ${rows.length===1?'pessoa':'pessoas'}</h2>
-    <p class="muted small">Os cadastros ficam no banco de dados da plataforma. O envio para o Formspree não é possível daqui, porque a página publicada não pode enviar dados para outros endereços.</p>
+    <p class="muted small">Os cadastros ficam no banco de dados da plataforma. Esta página do Claude não pode enviar dados para outros endereços, então daqui nada vai para o Formspree. Na versão do GitHub Pages, o cadastro e o progresso enviados pelos alunos chegam pelo Formspree.</p>
     <div class="scroll"><table class="stack"><thead><tr><th class="name">Nome</th><th>E-mail</th><th>Último acesso</th><th>Respondidas</th><th>Acerto</th><th>Provas</th><th>Melhor nota</th><th>Meta</th><th>Dias do plano cumpridos</th></tr></thead><tbody>${rows.map(r=>`<tr><td class="name">${esc(r.nome)}</td><td>${esc(r.email)}</td><td>${r.at?new Date(r.at).toLocaleString('pt-BR'):'—'}</td><td>${r.t}</td><td>${r.t?r.pc+'%':'—'}</td><td>${r.provas}</td><td>${r.provas?fmtN(r.melhor):'—'}</td><td>${esc(r.meta)}</td><td>${r.pf}</td></tr>`).join('')}</tbody></table></div>`}
   catch(e){box.innerHTML='<h2>Turma cadastrada</h2><p class="muted">Não foi possível ler o banco de dados agora.</p>'}
 }
