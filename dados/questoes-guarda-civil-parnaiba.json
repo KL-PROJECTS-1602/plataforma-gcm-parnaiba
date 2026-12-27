@@ -1,0 +1,232 @@
+{
+  "concurso": "Guarda Civil Municipal de Parnaíba (PI) - Edital 001/2026",
+  "banca": "Igeduc",
+  "prova": {"questoes": 60, "alternativas_por_questao": 5, "duracao_horas": 4, "nota_minima_total": 60, "data_prevista": "11/04/2027"},
+  "status": "Banco inicial. Todas as questões são autorais e estão com revisada: false. Não usar em simulados oficiais antes da revisão humana.",
+  "questoes": [
+    {
+      "id": "dp-0001", "disciplina": "Direito Penal", "topico": "Excludentes de ilicitude: legítima defesa",
+      "tipo": "multipla_escolha", "dificuldade": "facil",
+      "enunciado": "Sobre a legítima defesa, nos termos do Código Penal, assinale a alternativa correta.",
+      "alternativas": [
+        "A) Só pode ser invocada contra agressão já consumada.",
+        "B) Exige agressão injusta, atual ou iminente, a direito próprio ou de outrem, e o uso moderado dos meios necessários para repeli-la.",
+        "C) Pode ser invocada contra agressão legítima praticada por agente público no estrito cumprimento de dever legal.",
+        "D) Não se aplica à defesa de direito de terceiros.",
+        "E) Dispensa a moderação dos meios quando o agredido integra a guarda municipal."
+      ],
+      "gabarito": "B", "base_legal": "CP, art. 25", "origem": "autoral", "revisada": false,
+      "comentario": "O art. 25 do CP exige agressão injusta, atual ou iminente, e uso moderado dos meios necessários. Os demais itens contrariam esse requisito ou a própria previsão legal."
+    },
+    {
+      "id": "dp-0002", "disciplina": "Direito Penal", "topico": "Crimes contra a Administração Pública: desobediência",
+      "tipo": "multipla_escolha", "dificuldade": "medio",
+      "enunciado": "Acerca do crime de desobediência (CP, art. 330), assinale a alternativa correta.",
+      "alternativas": [
+        "A) Configura-se sempre que alguém descumpre qualquer norma de conduta, ainda que não emanada de autoridade.",
+        "B) Exige ordem legal emanada de funcionário público competente, descumprida sem justificativa legal.",
+        "C) Só pode ser praticado por particular contra agente da guarda municipal.",
+        "D) É crime de ação penal privada.",
+        "E) Não admite pena de multa."
+      ],
+      "gabarito": "B", "base_legal": "CP, art. 330", "origem": "autoral", "revisada": false,
+      "comentario": "A desobediência exige ordem legal de funcionário público competente. É crime de ação penal pública incondicionada e prevê detenção e multa cumulativas."
+    },
+    {
+      "id": "dp-0003", "disciplina": "Direito Penal", "topico": "Violência doméstica: descumprimento de medida protetiva",
+      "tipo": "multipla_escolha", "dificuldade": "medio",
+      "enunciado": "Quanto ao crime de descumprimento de decisão judicial que defere medidas protetivas de urgência (Lei nº 11.340/2006, art. 24-A), assinale a alternativa correta.",
+      "alternativas": [
+        "A) A pena é de detenção, de 3 meses a 2 anos.",
+        "B) A pena é de reclusão, de 1 a 4 anos.",
+        "C) A única sanção prevista é a multa.",
+        "D) A pena é de detenção, de 6 meses a 1 ano.",
+        "E) A conduta é punida apenas com advertência."
+      ],
+      "gabarito": "A", "base_legal": "Lei nº 11.340/2006, art. 24-A", "origem": "autoral", "revisada": false,
+      "comentario": "O art. 24-A prevê detenção de três meses a dois anos. Confira a redação vigente antes de usar a questão em simulado, pois a lei pode ter sido alterada."
+    },
+    {
+      "id": "dp-0004", "disciplina": "Direito Penal", "topico": "Lei de drogas: usuário",
+      "tipo": "multipla_escolha", "dificuldade": "medio",
+      "enunciado": "Sobre as medidas aplicáveis ao usuário de drogas (Lei nº 11.343/2006, art. 28), assinale a alternativa correta.",
+      "alternativas": [
+        "A) Reclusão de 1 a 3 anos, sem possibilidade de substituição.",
+        "B) Advertência sobre os efeitos das drogas, prestação de serviços à comunidade e medida educativa de comparecimento a programa ou curso.",
+        "C) Internação compulsória obrigatória em todos os casos.",
+        "D) Pena de multa, vedada a aplicação de qualquer outra medida.",
+        "E) Detenção de 6 meses a 2 anos, em regime fechado."
+      ],
+      "gabarito": "B", "base_legal": "Lei nº 11.343/2006, art. 28, I a III", "origem": "autoral", "revisada": false,
+      "comentario": "O usuário não recebe pena privativa de liberdade. As medidas do art. 28 são advertência, prestação de serviços à comunidade e medida educativa."
+    },
+    {
+      "id": "dp-0005", "disciplina": "Direito Penal", "topico": "Crimes contra a liberdade individual: perseguição",
+      "tipo": "multipla_escolha", "dificuldade": "medio",
+      "enunciado": "Sobre o crime de perseguição (CP, art. 147-A), assinale a alternativa correta.",
+      "alternativas": [
+        "A) Exige, como elemento do tipo, a ocorrência de lesão corporal.",
+        "B) Consiste em perseguir alguém, reiteradamente e por qualquer meio, ameaçando sua integridade física ou psicológica, restringindo sua locomoção ou invadindo sua privacidade.",
+        "C) Só pode ser praticado por meio da internet.",
+        "D) É contravenção penal, punida com prisão simples.",
+        "E) Somente se consuma quando a vítima se muda de cidade."
+      ],
+      "gabarito": "B", "base_legal": "CP, art. 147-A", "origem": "autoral", "revisada": false,
+      "comentario": "A conduta é a perseguição reiterada que ameace a integridade física ou psicológica, restrinja a locomoção ou invada a esfera de liberdade ou privacidade. A pena é de reclusão."
+    },
+    {
+      "id": "cc-0001", "disciplina": "Direito Constitucional", "topico": "Segurança pública: guardas municipais",
+      "tipo": "multipla_escolha", "dificuldade": "facil",
+      "enunciado": "Conforme a Constituição Federal de 1988, assinale a alternativa correta sobre as guardas municipais.",
+      "alternativas": [
+        "A) Os Municípios podem constituir guardas municipais destinadas à proteção de seus bens, serviços e instalações, na forma da lei.",
+        "B) As guardas municipais integram a estrutura da Polícia Militar estadual.",
+        "C) Os Municípios são proibidos de constituir guardas municipais.",
+        "D) As guardas municipais têm competência para investigar crimes e instaurar inquérito policial.",
+        "E) As guardas municipais são órgãos do Poder Judiciário."
+      ],
+      "gabarito": "A", "base_legal": "CF/88, art. 144, § 8º", "origem": "autoral", "revisada": false,
+      "comentario": "O § 8º do art. 144 autoriza os Municípios a constituir guardas municipais para proteger seus bens, serviços e instalações, conforme dispuser a lei."
+    },
+    {
+      "id": "cc-0002", "disciplina": "Direito Constitucional", "topico": "Direitos e garantias fundamentais: direitos da pessoa presa",
+      "tipo": "multipla_escolha", "dificuldade": "facil",
+      "enunciado": "Sobre os direitos do preso previstos na Constituição Federal (art. 5º, LXIII), assinale a alternativa correta.",
+      "alternativas": [
+        "A) O preso não tem direito ao silêncio, pois deve colaborar com a investigação.",
+        "B) O preso tem direito a permanecer calado, sendo-lhe assegurada a assistência da família e de advogado.",
+        "C) O direito ao silêncio só existe depois da audiência de custódia.",
+        "D) A assistência de advogado é facultativa e depende de pedido do juiz.",
+        "E) A família do preso só pode ser comunicada após a condenação."
+      ],
+      "gabarito": "B", "base_legal": "CF/88, art. 5º, LXIII", "origem": "autoral", "revisada": false,
+      "comentario": "O inciso LXIII assegura ao preso o direito de permanecer calado e a assistência da família e de advogado."
+    },
+    {
+      "id": "cc-0003", "disciplina": "Direito Constitucional", "topico": "Direitos e garantias fundamentais: prisão",
+      "tipo": "multipla_escolha", "dificuldade": "medio",
+      "enunciado": "Assinale a alternativa que reproduz corretamente a regra constitucional sobre a prisão, conforme o art. 5º, LXI.",
+      "alternativas": [
+        "A) Ninguém será preso senão em flagrante delito ou por ordem escrita e fundamentada de autoridade judiciária competente, salvo transgressão ou crime militar.",
+        "B) Ninguém será preso senão por ordem verbal de qualquer autoridade policial.",
+        "C) A prisão pode ser decretada por ato de qualquer agente público, desde que comunicada em 24 horas.",
+        "D) A prisão em flagrante dispensa qualquer comunicação ao juiz.",
+        "E) A prisão administrativa por dívida civil é admitida em qualquer caso."
+      ],
+      "gabarito": "A", "base_legal": "CF/88, art. 5º, LXI", "origem": "autoral", "revisada": false,
+      "comentario": "A regra é que a prisão depende de flagrante ou de ordem escrita e fundamentada da autoridade judiciária competente, com as exceções militares previstas no inciso."
+    },
+    {
+      "id": "dh-0001", "disciplina": "Direitos Humanos", "topico": "Prisão em flagrante: comunicação da prisão",
+      "tipo": "multipla_escolha", "dificuldade": "medio",
+      "enunciado": "Nos termos do Código de Processo Penal, após a prisão em flagrante, assinale a alternativa correta quanto às comunicações obrigatórias.",
+      "alternativas": [
+        "A) A prisão deve ser comunicada imediatamente ao juiz competente, ao Ministério Público e à família do preso ou à pessoa por ele indicada.",
+        "B) A comunicação é facultativa, a critério do agente que efetuou a prisão.",
+        "C) Somente o advogado do preso deve ser comunicado, e apenas após a lavratura do auto.",
+        "D) A comunicação deve ser feita somente ao Ministério Público, sendo dispensada a comunicação ao juiz.",
+        "E) A comunicação só é devida quando a prisão for preventiva."
+      ],
+      "gabarito": "A", "base_legal": "CPP, art. 306, caput e § 1º", "origem": "autoral", "revisada": false,
+      "comentario": "O art. 306 determina a comunicação imediata ao juiz, ao Ministério Público e à família ou pessoa indicada pelo preso."
+    },
+    {
+      "id": "dh-0002", "disciplina": "Direitos Humanos", "topico": "Uso de algemas",
+      "tipo": "multipla_escolha", "dificuldade": "medio",
+      "enunciado": "Sobre o uso de algemas, à luz da Súmula Vinculante nº 11 do STF, assinale a alternativa correta.",
+      "alternativas": [
+        "A) O uso de algemas é sempre permitido, independentemente da situação.",
+        "B) O uso de algemas é permitido somente em casos de resistência, de fundado receio de fuga ou de perigo à integridade física, com justificativa por escrito.",
+        "C) As algemas podem ser usadas livremente em todos os presos de alta periculosidade, dispensada a justificativa.",
+        "D) O uso de algemas depende de autorização prévia de qualquer funcionário administrativo.",
+        "E) Não há qualquer restrição ao uso de algemas, desde que não haja testemunhas."
+      ],
+      "gabarito": "B", "base_legal": "STF, Súmula Vinculante nº 11", "origem": "autoral", "revisada": false,
+      "comentario": "A súmula limita o uso de algemas a casos excepcionais, com justificativa escrita, sob pena de responsabilidade disciplinar, civil e penal e de nulidade do ato."
+    },
+    {
+      "id": "dh-0003", "disciplina": "Direitos Humanos", "topico": "Convenção Americana sobre Direitos Humanos: integridade pessoal",
+      "tipo": "multipla_escolha", "dificuldade": "medio",
+      "enunciado": "Segundo a Convenção Americana sobre Direitos Humanos (Decreto nº 678/1992, art. 5º), assinale a alternativa correta.",
+      "alternativas": [
+        "A) Toda pessoa privada da liberdade deverá ser tratada com respeito devido à dignidade inerente ao ser humano.",
+        "B) Pessoas condenadas podem ser submetidas a tratamento degradante, desde que a pena seja proporcional.",
+        "C) A integridade pessoal só é protegida para pessoas que não estejam presas.",
+        "D) A tortura é admitida em casos de crimes hediondos.",
+        "E) A Convenção não trata da integridade pessoal das pessoas privadas de liberdade."
+      ],
+      "gabarito": "A", "base_legal": "CADH, art. 5º, item 2 (Decreto nº 678/1992)", "origem": "autoral", "revisada": false,
+      "comentario": "O art. 5º da Convenção garante a integridade física, psíquica e moral e assegura tratamento digno a toda pessoa privada da liberdade."
+    },
+    {
+      "id": "da-0001", "disciplina": "Direito Administrativo", "topico": "Responsabilidade civil do Estado",
+      "tipo": "multipla_escolha", "dificuldade": "medio",
+      "enunciado": "Sobre a responsabilidade civil do Estado (CF/88, art. 37, § 6º), assinale a alternativa correta.",
+      "alternativas": [
+        "A) A responsabilidade é subjetiva, dependendo sempre da comprovação de culpa do agente.",
+        "B) As pessoas jurídicas de direito público e as prestadoras de serviço público respondem objetivamente pelos danos que seus agentes causarem a terceiros, com direito de regresso contra o agente em caso de dolo ou culpa.",
+        "C) O Estado não responde por danos causados por agentes de segurança.",
+        "D) A responsabilidade é exclusiva do agente, não cabendo ao Estado responder.",
+        "E) A responsabilidade objetiva só se aplica às pessoas jurídicas de direito privado."
+      ],
+      "gabarito": "B", "base_legal": "CF/88, art. 37, § 6º", "origem": "autoral", "revisada": false,
+      "comentario": "A responsabilidade objetiva do Estado independe de culpa. O direito de regresso contra o agente depende de dolo ou culpa."
+    },
+    {
+      "id": "da-0002", "disciplina": "Direito Administrativo", "topico": "Poder de polícia: atributos",
+      "tipo": "multipla_escolha", "dificuldade": "medio",
+      "enunciado": "Sobre os atributos do poder de polícia, assinale a alternativa correta.",
+      "alternativas": [
+        "A) A autoexecutoriedade só existe mediante autorização judicial prévia.",
+        "B) A autoexecutoriedade permite à Administração executar a medida, nos casos previstos em lei, sem prévia autorização judicial.",
+        "C) A discricionariedade impede qualquer análise de conveniência e oportunidade.",
+        "D) A coercibilidade não pode ser usada para impor o cumprimento da medida.",
+        "E) O poder de polícia não possui atributos."
+      ],
+      "gabarito": "B", "base_legal": "Doutrina e jurisprudência sobre poder de polícia (atributos: discricionariedade, autoexecutoriedade e coercibilidade)", "origem": "autoral", "revisada": false,
+      "comentario": "A autoexecutoriedade permite à Administração executar diretamente a medida, nos casos previstos em lei. A discricionariedade envolve juízo de conveniência e oportunidade, dentro dos limites legais."
+    },
+    {
+      "id": "da-0003", "disciplina": "Direito Administrativo", "topico": "Bens públicos: classificação e regime jurídico",
+      "tipo": "multipla_escolha", "dificuldade": "medio",
+      "enunciado": "Sobre o regime jurídico dos bens públicos, assinale a alternativa correta.",
+      "alternativas": [
+        "A) Bens de uso comum do povo e de uso especial são inalienáveis enquanto mantiverem a destinação, nos termos da lei.",
+        "B) Todos os bens públicos são alienáveis livremente, independentemente de sua destinação.",
+        "C) Os bens dominicais são sempre inalienáveis.",
+        "D) Bens públicos podem ser penhorados para pagamento de dívidas da Administração.",
+        "E) Bens públicos estão sujeitos à usucapião, desde que o possuidor esteja de boa-fé."
+      ],
+      "gabarito": "A", "base_legal": "CC, arts. 99 a 103; CF/88, art. 183, § 3º e art. 191, parágrafo único", "origem": "autoral", "revisada": false,
+      "comentario": "Os bens de uso comum e de uso especial são inalienáveis enquanto afetados. Os bens dominicais podem ser alienados, observadas as regras legais. Bens públicos são impenhoráveis e imprescritíveis."
+    },
+    {
+      "id": "ct-0001", "disciplina": "Legislação de Trânsito", "topico": "Conceito de trânsito",
+      "tipo": "multipla_escolha", "dificuldade": "facil",
+      "enunciado": "Segundo o Código de Trânsito Brasileiro (Lei nº 9.503/1997, art. 1º, § 1º), assinale a alternativa que conceitua corretamente o trânsito.",
+      "alternativas": [
+        "A) Trânsito é somente a circulação de veículos automotores em rodovias federais.",
+        "B) Trânsito é a utilização das vias por pessoas, veículos e animais, isolada ou conjuntamente, em situações de deslocamento, parada, estacionamento e operação de carga ou descarga.",
+        "C) Trânsito é apenas o deslocamento de pedestres em calçadas.",
+        "D) Trânsito é a fiscalização exercida exclusivamente pelas polícias militares.",
+        "E) Trânsito é o conjunto de normas aplicadas apenas aos condutores habilitados."
+      ],
+      "gabarito": "B", "base_legal": "CTB, art. 1º, § 1º", "origem": "autoral", "revisada": false,
+      "comentario": "O § 1º do art. 1º traz o conceito legal de trânsito, que inclui pessoas, veículos e animais e as situações de deslocamento, parada, estacionamento e carga ou descarga."
+    },
+    {
+      "id": "ct-0002", "disciplina": "Legislação de Trânsito", "topico": "Crimes de trânsito: homicídio culposo na direção",
+      "tipo": "multipla_escolha", "dificuldade": "medio",
+      "enunciado": "Sobre o crime de homicídio culposo na direção de veículo automotor (CTB, art. 302), assinale a alternativa correta.",
+      "alternativas": [
+        "A) A pena é de detenção, de 2 a 4 anos, com suspensão ou proibição de dirigir veículo automotor.",
+        "B) A pena é de reclusão, de 10 a 20 anos, sem possibilidade de suspensão da habilitação.",
+        "C) A conduta é apenas contravenção penal, punida com multa.",
+        "D) O crime só se configura quando há dolo eventual do motorista.",
+        "E) A pena é de detenção de 6 meses a 1 ano, sem qualquer outra sanção."
+      ],
+      "gabarito": "A", "base_legal": "CTB, art. 302, caput", "origem": "autoral", "revisada": false,
+      "comentario": "O art. 302 prevê detenção de dois a quatro anos e suspensão ou proibição de dirigir. Confira a redação vigente, pois o CTB sofreu alterações recentes."
+    }
+  ]
+}

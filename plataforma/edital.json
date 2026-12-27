@@ -1,0 +1,219 @@
+{
+ "concurso": "Guarda Civil Municipal de Parnaíba (PI) – Edital nº 001/2026",
+ "banca": "Instituto Igeduc",
+ "publicacao_edital": "2026-11-30",
+ "data_prova": "2027-04-11",
+ "duracao_min": 240,
+ "nota_minima": 60,
+ "disciplinas": [
+  {
+   "sigla": "LP",
+   "nome": "Língua Portuguesa",
+   "grupo": "Conhecimentos Gerais",
+   "n": 10,
+   "peso": 1.5
+  },
+  {
+   "sigla": "RLM",
+   "nome": "Raciocínio Lógico e Matemático",
+   "grupo": "Conhecimentos Gerais",
+   "n": 5,
+   "peso": 1
+  },
+  {
+   "sigla": "TI",
+   "nome": "Conhecimentos de TI e Comunicação",
+   "grupo": "Conhecimentos Gerais",
+   "n": 5,
+   "peso": 1
+  },
+  {
+   "sigla": "CR",
+   "nome": "Conhecimentos Regionais de Parnaíba",
+   "grupo": "Conhecimentos Gerais",
+   "n": 5,
+   "peso": 1
+  },
+  {
+   "sigla": "LM",
+   "nome": "Legislação Municipal",
+   "grupo": "Conhecimentos Gerais",
+   "n": 5,
+   "peso": 1
+  },
+  {
+   "sigla": "CTB",
+   "nome": "Legislação de Trânsito",
+   "grupo": "Conhecimentos Específicos",
+   "n": 10,
+   "peso": 2.5
+  },
+  {
+   "sigla": "DA",
+   "nome": "Direito Administrativo",
+   "grupo": "Conhecimentos Específicos",
+   "n": 5,
+   "peso": 1.5
+  },
+  {
+   "sigla": "DC",
+   "nome": "Direito Constitucional",
+   "grupo": "Conhecimentos Específicos",
+   "n": 5,
+   "peso": 2.5
+  },
+  {
+   "sigla": "DP",
+   "nome": "Direito Penal",
+   "grupo": "Conhecimentos Específicos",
+   "n": 5,
+   "peso": 2.5
+  },
+  {
+   "sigla": "DH",
+   "nome": "Direitos Humanos",
+   "grupo": "Conhecimentos Específicos",
+   "n": 5,
+   "peso": 1.5
+  }
+ ],
+ "topicos": {
+  "LP": [
+   "Compreensão e interpretação de textos de gêneros variados",
+   "Reconhecimento de tipos e gêneros textuais",
+   "Domínio da ortografia oficial. Emprego das letras",
+   "Acentuação gráfica",
+   "Emprego do hífen",
+   "Domínio dos mecanismos de coesão textual. Emprego de elementos de referenciação, substituição e repetição, de conectores e de outros elementos de sequenciação textual",
+   "Emprego de tempos e modos verbais",
+   "Domínio da estrutura morfossintática do período. Emprego das classes de palavras",
+   "Relações de coordenação entre orações e entre termos da oração",
+   "Relações de subordinação entre orações e entre termos da oração",
+   "Emprego dos sinais de pontuação",
+   "Concordância verbal e nominal",
+   "Regência verbal e nominal",
+   "Emprego do sinal indicativo de crase",
+   "Colocação dos pronomes átonos",
+   "Reescrita de frases e parágrafos do texto",
+   "Significação das palavras"
+  ],
+  "RLM": [
+   "Estruturas lógicas. Proposições simples e compostas. Conectivos lógicos. Tabelas-verdade",
+   "Equivalências lógicas e negação de proposições",
+   "Lógica de argumentação. Validade de argumentos. Diagramas lógicos",
+   "Sequências lógicas envolvendo números, letras e figuras",
+   "Números reais: operações; expressões numéricas; múltiplos e divisores; MDC e MMC; problemas",
+   "Equações e inequações de 1º e de 2º graus: resolução e problemas",
+   "Proporcionalidade: razões e proporções; divisão proporcional; média aritmética; regras de três; porcentagem",
+   "Noções de análise combinatória e de probabilidade",
+   "Resolução de situações-problema"
+  ],
+  "TI": [
+   "Conceitos básicos de hardware e software; sistema operacional; uso de periféricos",
+   "Edição de textos, planilhas e apresentações",
+   "Conceitos de organização e de gerenciamento de arquivos, pastas e programas",
+   "Redes de computadores: conceitos básicos; LAN, MAN e WAN; meios de transmissão; equipamentos de rede",
+   "Internet e intranet: navegação na web; busca e pesquisa; correio eletrônico",
+   "Armazenamento em nuvem: serviços, sincronização, compartilhamento e backup",
+   "Noções de segurança da informação; códigos maliciosos; engenharia social; golpes eletrônicos",
+   "Noções de inteligência artificial",
+   "Noções de sistemas de videomonitoramento urbano e de registro eletrônico de ocorrências"
+  ],
+  "CR": [
+   "Aspectos históricos do Município de Parnaíba: origem, povoamento, formação e evolução político-administrativa",
+   "Aspectos geográficos: localização, limites, relevo, clima, hidrografia (Rio Parnaíba e Delta do Parnaíba), vegetação, população e organização territorial",
+   "Aspectos culturais: manifestações culturais, festas populares, personalidades, patrimônio histórico, artístico e arquitetônico do Município",
+   "Organização política e administrativa do Município e símbolos municipais",
+   "Aspectos econômicos: principais atividades econômicas, comércio, serviços, turismo, agropecuária e extrativismo"
+  ],
+  "LM": [
+   "Lei Orgânica do Município de Parnaíba: organização do Município",
+   "Lei Orgânica do Município de Parnaíba: competências municipais",
+   "Lei Orgânica do Município de Parnaíba: Poderes municipais e sua composição",
+   "Lei Orgânica do Município de Parnaíba: Administração Pública municipal; servidores públicos municipais",
+   "Lei Municipal nº 1.989/2003: criação, organização e atribuições da Guarda Civil Municipal de Parnaíba",
+   "Lei Municipal nº 1.989/2003: regime de trabalho, jornada e escalas (arts. 28 a 31)",
+   "LC nº 023/2013 e LC nº 010/2017, com as alterações das LCs nº 014/2017, 020/2018, 053/2021 e 096/2025: estrutura administrativa; cargo de Guarda Civil Municipal; requisitos de ingresso e atribuições",
+   "Lei Municipal nº 1.366/1992 – Estatuto dos Servidores Públicos do Município de Parnaíba: deveres, proibições, responsabilidades e regime disciplinar"
+  ],
+  "CTB": [
+   "Disposições preliminares: objetivos; trânsito em condições seguras; responsabilidade dos órgãos e entidades do Sistema Nacional de Trânsito (arts. 1º a 4º)",
+   "Sistema Nacional de Trânsito – SNT: composição, finalidade e competências; competências dos órgãos e entidades executivos de trânsito e rodoviários municipais (arts. 5º a 25, com ênfase nos arts. 21, 24 e 25)",
+   "Conselhos Estaduais de Trânsito – CETRAN: composição e competências (art. 14)",
+   "Juntas Administrativas de Recursos de Infrações – JARI: composição e competências (arts. 16 e 17)",
+   "Normas gerais de circulação e conduta",
+   "Conduta e proteção dos pedestres e dos condutores de veículos não motorizados",
+   "Educação para o trânsito e cidadania",
+   "Sinalização de trânsito: espécies, hierarquia e obediência",
+   "Engenharia de tráfego, operação, fiscalização e policiamento ostensivo de trânsito",
+   "Veículos: classificação, segurança, registro, licenciamento e identificação – noções",
+   "Habilitação: requisitos e categorias – noções",
+   "Infrações de trânsito: conceito; responsabilidade; infrações de competência municipal; autuação; agente da autoridade de trânsito (art. 280, § 4º)",
+   "Penalidades e medidas administrativas: espécies; aplicação; remoção, retenção e recolhimento de veículo e de documentos",
+   "Processo administrativo de trânsito: autuação e notificação; defesa da autuação; recursos à JARI e ao CETRAN",
+   "Crimes de trânsito (arts. 291 a 312-B)"
+  ],
+  "DA": [
+   "Administração Pública: conceito; administração direta e indireta; órgãos públicos; agentes públicos",
+   "Princípios da Administração Pública",
+   "Poderes administrativos: hierárquico, disciplinar, regulamentar e de polícia",
+   "Poder de polícia: conceito; atributos; ciclo de polícia; limites; abuso e desvio de finalidade",
+   "Ato administrativo: conceito; elementos; atributos; atos vinculados e discricionários; anulação e revogação",
+   "Serviços públicos",
+   "Bens públicos",
+   "Responsabilidade civil do Estado: art. 37, § 6º, da Constituição Federal",
+   "Estatuto Geral das Guardas Municipais (Lei nº 13.022/2014)"
+  ],
+  "DC": [
+   "Princípios fundamentais da República (arts. 1º a 4º)",
+   "Direitos e deveres individuais e coletivos (art. 5º)",
+   "Direitos sociais (art. 6º); nacionalidade (arts. 12 e 13); direitos políticos (arts. 14 a 16)",
+   "Remédios constitucionais: habeas corpus, habeas data, mandado de segurança, mandado de injunção e ação popular",
+   "Organização do Estado: organização político-administrativa (arts. 18 e 19); competências (arts. 21 a 24 e 30); o Município (arts. 29 a 31)",
+   "Administração Pública na Constituição (arts. 37 a 41)",
+   "Segurança pública (art. 144), com ênfase nos §§ 8º e 10"
+  ],
+  "DP": [
+   "Parte Geral: aplicação da lei penal; crime – conduta, resultado, nexo causal e tipicidade; crime consumado e tentado; desistência voluntária, arrependimento eficaz e arrependimento posterior; crime impossível",
+   "Causas de exclusão da ilicitude – estado de necessidade, legítima defesa, estrito cumprimento de dever legal e exercício regular de direito; excesso",
+   "Culpabilidade e imputabilidade penal – inimputabilidade, menoridade, emoção, paixão e embriaguez",
+   "Concurso de pessoas; concurso de crimes",
+   "Crimes contra a vida; lesões corporais; periclitação da vida e da saúde e rixa",
+   "Crimes contra a liberdade individual – constrangimento ilegal, ameaça, sequestro e cárcere privado, violação de domicílio, perseguição (art. 147-A) e violência psicológica contra a mulher (art. 147-B)",
+   "Crimes contra o patrimônio – furto, roubo, extorsão, dano, apropriação indébita, estelionato e receptação",
+   "Crimes contra a dignidade sexual – estupro, importunação sexual, assédio sexual e registro não autorizado da intimidade sexual",
+   "Crimes contra a fé pública – falsa identidade, falsificação e uso de documento falso",
+   "Crimes contra a paz pública",
+   "Crimes contra a Administração Pública – praticados por funcionário público e por particular",
+   "Lei nº 7.716/1989 – crimes resultantes de preconceito de raça ou cor",
+   "Lei nº 8.072/1990 – crimes hediondos",
+   "Lei nº 9.455/1997 – crimes de tortura",
+   "Lei nº 10.826/2003 – SINARM, registro, posse e porte de arma de fogo, porte pelas guardas municipais e crimes",
+   "Lei nº 11.340/2006 – violência doméstica e familiar, medidas protetivas, art. 12-C e art. 24-A",
+   "Lei nº 11.343/2006 – art. 28, crimes dos arts. 33 a 39, art. 40 e distinção entre usuário e traficante",
+   "Lei nº 8.069/1990 – ECA: ato infracional, medidas socioeducativas e crimes",
+   "Lei nº 10.741/2003 – Estatuto da Pessoa Idosa: crimes",
+   "Lei nº 13.146/2015 – Estatuto da Pessoa com Deficiência: crimes e infrações",
+   "Lei nº 13.869/2019 – Lei de Abuso de Autoridade"
+  ],
+  "DH": [
+   "Conceito e características dos direitos humanos; universalidade, indivisibilidade e interdependência",
+   "Declaração Universal dos Direitos Humanos de 1948",
+   "Convenção Americana sobre Direitos Humanos (Decreto nº 678/1992); Comissão e Corte Interamericanas",
+   "Direitos humanos na Constituição de 1988; incorporação de tratados (art. 5º, §§ 2º e 3º)",
+   "Prisão em flagrante (CPP, arts. 301 a 310); flagrante preparado e esperado (Súmula 145 do STF)",
+   "Busca pessoal e busca domiciliar (CPP, arts. 240 a 250)",
+   "Presunção de inocência; audiência de custódia; relaxamento da prisão ilegal; liberdade provisória e habeas corpus",
+   "Direitos da pessoa presa; tratamento das pessoas privadas de liberdade; Regras de Mandela; Súmula Vinculante nº 11",
+   "Termo circunstanciado e infrações de menor potencial ofensivo (Lei nº 9.099/1995, arts. 69 a 76)",
+   "Apreensão de adolescente e garantias processuais (Lei nº 8.069/1990, arts. 171 a 178)"
+  ]
+ },
+ "desempate": [
+  "Idoso (60 anos ou mais)",
+  "Maior pontuação em Legislação de Trânsito",
+  "Maior idade",
+  "Ter exercido a função de jurado",
+  "Sorteio público"
+ ]
+}
