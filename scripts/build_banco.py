@@ -13,6 +13,13 @@ def extra(mod, nome):
     return list(getattr(importlib.import_module(mod), nome, []))
 NOVAS = {s: extra('novas_' + s.lower(), 'Q') for s in ['LP', 'RLM', 'TI', 'CR', 'LM', 'CTB', 'DA', 'DC', 'DP', 'DH']}
 COMENT = {}
+FORA = []
+# Dados que estão em imagem no PDF da prova e não saem na leitura do texto (conferidos na página do caderno)
+REMENDOS = {
+    'ig-portocalvo-15': [('Os dados foram organizados da seguinte forma: Na célula B8',
+        'Os dados foram organizados da seguinte forma: A1: Setor; B1: Quantidade. A2: Administrativo; B2: 15. A3: Atendimento; B3: 20. '
+        'A4: Administrativo; B4: 12. A5: Financeiro; B5: 18. A6: Administrativo; B6: 23. As linhas 7 e 8 estão vazias. Na célula B8')],
+}
 for f in sorted(os.listdir('/home/claude/autorais')):
     if f.startswith('coment_') and f.endswith('.py'):
         COMENT.update(importlib.import_module(f[:-3]).C)
@@ -78,6 +85,9 @@ for q in json.load(open('/home/claude/banco_provas.json')):
     q = dict(q)
     q['enunciado'] = limpa(q['enunciado'])
     q['alternativas'] = [limpa(a) for a in q['alternativas']]
+    for de, para in REMENDOS.get(q['id'], []):
+        assert de in q['enunciado'], ('remendo não se aplica', q['id'])
+        q['enunciado'] = q['enunciado'].replace(de, para)
     tb = q.pop('texto_base')
     fx = re.search(r'quest[õo]es\s+(?:de\s+)?(\d+)\s+a\s+(\d+)', tb[:200]) if tb else None
     if fx and not (int(fx.group(1)) <= int(q['id'].split('-')[-1]) <= int(fx.group(2))):
@@ -85,13 +95,19 @@ for q in json.load(open('/home/claude/banco_provas.json')):
     q['texto'] = texto_id(tb)
     q['armadilha'] = ''
     cm = COMENT.get(q['id'])
+    if cm and cm.get('fora'):
+        FORA.append((q['id'], cm['c'])); continue      # matéria fora do Anexo II
     if cm:
         q['comentario'] = cm['c']; q['armadilha'] = cm.get('t', ''); q['base_legal'] = cm.get('b', q.get('base_legal', ''))
         if cm.get('p'):
             assert len(cm['p']) == len(q['alternativas']), q['id']
-            q['porque'] = cm['p']
+            gi_ = LET.index(q['gabarito'])
+            q['porque'] = [w or (cm['c'] if j == gi_ else '') for j, w in enumerate(cm['p'])]
+            assert all(q['porque']), ('porquê vazio', q['id'])
         if cm.get('nm'): q['norma'] = cm['nm']
         if cm.get('d'): q['dica'] = cm['d']
+        if cm.get('k'):      # reclassificação conferida na leitura da questão
+            s_, k_ = cm['k']; q['sigla'] = s_; q['disciplina'] = DISC[s_]; q['topico'] = T[s_][k_]
         q['comentario_ia'] = True
     banco.append(q)
 
@@ -192,3 +208,4 @@ falta = [(s, t[:60]) for s in T for t in T[s].values() if cov[(s, t)] == 0]
 print('tópicos sem questão:', len(falta))
 for f in falta:
     print('  ', f)
+print('fora do Anexo II (retiradas):', len(FORA), [i for i, _ in FORA])
