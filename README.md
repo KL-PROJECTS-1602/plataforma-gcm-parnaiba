@@ -9,17 +9,18 @@ Plataforma de estudo para o concurso de **Guarda Civil Municipal de Parnaíba (P
 - **Versão com cadastro na conta e IA:** a mesma página, aberta como artefato no Claude, salva o progresso na conta de cada pessoa, mostra o painel da turma à administradora e gera questões com IA. Lá o Formspree não é usado.
 - **Pasta `plataforma/`:** `index.html` carrega `banco.json`, `edital.json` e `leis.json` (também servida pelo Pages em `/plataforma/`).
 
-Questões com IA só funcionam dentro do Claude. O plano gratuito do Formspree recebe 50 envios por mês.
+A geração de questões por IA só existe dentro do Claude. No GitHub Pages e no arquivo único, a mesma aba monta as 10, 20 ou 60 questões com o banco. O plano gratuito do Formspree recebe 50 envios por mês.
 
 ## O que tem
 
 | Modo | O que faz |
 |---|---|
 | Prova completa | 60 questões de 5 alternativas na ordem do caderno Igeduc, 4 horas, cartão-resposta, marcação de dúvida, nota pelos pesos do edital e eliminação abaixo de 60 pontos |
-| Treino | Correção imediata: se acertou, a regra com a norma, a armadilha e a reescrita da alternativa; filtros por disciplina, tópico do Anexo II, origem, dificuldade; rodada de metade do conjunto |
+| Treino | Correção imediata em dois níveis, à escolha: **Simples** (resultado, regra com a norma, armadilha e reescrita) ou **Completo** (por que a correta está certa, o erro de cada alternativa, a armadilha, a dica e o peso no edital); filtros por disciplina, tópico do Anexo II, origem, dificuldade; rodada de metade do conjunto |
 | Jogo do Milhão | 16 perguntas de R$ 1 mil a R$ 1 milhão, ajudas (eliminar 2, colegas, dica da lei, 3 pulos), ranking da turma |
 | Fechar o edital | Cronograma diário de 04/01/2027 a 04/04/2027 (ajustável), dois tópicos por dia, missão de X questões, calendário e % do edital fechado |
-| Questões com IA | Gera 10, 20 ou 60 questões no estilo Igeduc: edital completo (na proporção da prova; 60 = prova completa com nota pelos pesos), uma disciplina ou um tópico; responde em treino ou em simulado cronometrado. Em Legislação Municipal e Conhecimentos Regionais só usa o texto oficial carregado. Só funciona dentro do Claude |
+| Questões com IA | 10, 20 ou 60 questões: edital completo (na proporção da prova; 60 = prova completa com nota pelos pesos), uma disciplina ou um tópico; responde em treino ou em simulado cronometrado. Dentro do Claude, a IA escreve questões novas no estilo Igeduc (em Legislação Municipal e Conhecimentos Regionais só usa o texto oficial carregado). No GitHub Pages, monta a sessão com o banco, priorizando as que o aluno ainda não viu |
+| Explicações | Uma página por questão respondida, com a explicação completa; lista com filtro das que o aluno errou |
 | Meu progresso | Acerto por disciplina, tópicos fracos, notas das provas, revisão das erradas, backup |
 | Leis de Parnaíba | Textos lidos em fontes oficiais e lista do que não foi localizado |
 
@@ -40,10 +41,14 @@ Questões com IA só funcionam dentro do Claude. O plano gratuito do Formspree r
 
 Eliminação: menos de 60 pontos. Desempate: idoso, nota em Trânsito, idade, jurado, sorteio.
 
-## Banco de questões (496)
+## Banco de questões (729)
 
 - **336 de provas reais da Igeduc** (Guarda Municipal, 2026): Altos (PI), Campo Alegre (AL), Jucurutu (RN), Porto Calvo (AL), Tamandaré (PE), Teotônio Vilela (AL) e Trindade (PE), com gabarito oficial. Foram descartadas 16 de história e geografia de outros municípios, 14 sobre o SUSP (fora do edital), 3 fora do conteúdo e 5 anuladas. Provas de certo/errado e de 4 alternativas ficaram de fora por não seguirem o formato do edital.
-- **160 autorais** (`revisada: false`), entre elas 42 de Trânsito, 36 de Legislação Municipal e 17 de Conhecimentos Regionais, disciplinas sem questões reais no banco. **Não as trate como oficiais antes de revisão humana.**
+- **393 autorais** (`revisada: false`): 377 escritas na montagem da plataforma e 16 do banco inicial. **Não as trate como oficiais antes de revisão humana.**
+- Todos os 110 tópicos do Anexo II têm pelo menos 5 questões.
+- 233 autorais trazem a explicação de cada alternativa (`porque`); as demais mostram a regra, a armadilha e a alternativa correta.
+
+Extração das provas: `scripts/parse_provas.py` lê cada coluna do PDF com `pdftotext -layout`. A versão anterior embaralhava a ordem das palavras em 44 questões e cortava a alternativa E em 14; `scripts/conferir_extracao.py` compara cada questão com uma segunda leitura do PDF.
 
 Cada questão tem disciplina e tópico literal do Anexo II.
 

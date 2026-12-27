@@ -12,7 +12,7 @@ SECOES = [
     "LEGISLAÇÃO", "DIREITO", "DIREITOS HUMANOS", "ÉTICA", "ATUALIDADES", "CONHECIMENTOS REGIONAIS",
     "HISTÓRIA", "GEOGRAFIA", "TECNOLOGIA",
 ]
-RUIDO = re.compile(r"^(pcimarkpci.*|www\.pciconcursos\.com\.br|GUARDA (CIVIL )?MUNICIPAL.*- ?\d+|\d{1,3}|Página \d+.*)$")
+RUIDO = re.compile(r"^(pcimarkpci.*|www\.pciconcursos\.com\.br|GUARDA (CIVIL )?MUNICIPAL.*- ?\d+|\d{1,3}|Página \d+.*|P[ÁA]GINA DE RASCUNHO.*|N[ÃA]O DESTACAR.*|RASCUNHO)$")
 
 
 def colunas(page):
@@ -36,7 +36,7 @@ def colunas_poppler(path, i, w, h):
     out = []
     mid = int(w / 2)
     for x, W in ((0, mid), (mid, int(w) - mid + 1)):
-        r = subprocess.run(["pdftotext", "-f", str(i + 1), "-l", str(i + 1), "-x", str(x), "-y", "0",
+        r = subprocess.run(["pdftotext", "-layout", "-f", str(i + 1), "-l", str(i + 1), "-x", str(x), "-y", "0",
                             "-W", str(W), "-H", str(int(h) + 1), "-r", "72", path, "-"],
                            capture_output=True, text=True)
         out.append(r.stdout)
@@ -80,14 +80,40 @@ def parse(linhas):
             questoes.append(cur)
         cur = None
 
+    def cabecalho_solto(s):
+        # depois da alternativa (E), uma linha curta toda em maiúsculas e sem ponto final é título de bloco
+        # (ex.: "CÓDIGO PENAL", "LEGISLAÇÃO COMPLEMENTAR"), não continuação da alternativa
+        return (cur is not None and cur["_ultima"] == "E" and 5 < len(s) < 70 and s.upper() == s
+                and re.search(r"[A-ZÁÂÃÉÊÍÓÔÕÚÇ]{3}", s) and not re.search(r"[\.\?\!;:,]$", s) and not ARE.match(s))
+
+    INTRO = re.compile(r"^(O texto|Leia|Texto|TEXTO|Considere o texto|Atenção|Para responder|As questões)")
+
+    def puxa_E():
+        # a alternativa (E) que ficou sem ponto final continua nas primeiras linhas do buffer
+        k = 0
+        while (cur and cur["alts"] and cur["_ultima"] == "E" and buf_livre and k < 4
+               and re.search(r"[a-zà-ÿ,]$", cur["alts"]["E"].strip()) and len(cur["alts"]["E"]) > 25
+               and not INTRO.match(buf_livre[0])):
+            cur["alts"]["E"] += " " + buf_livre.pop(0)
+            k += 1
+
     for s in linhas:
-        sec = eh_secao(s)
+        sec = eh_secao(s) or (s if cabecalho_solto(s) else None)
         if sec:
+            puxa_E()
+            # a continuação da alternativa (E) que ficou no buffer não pode se perder
+            if cur and buf_livre and cur["alts"] and cur["_ultima"] == "E":
+                livre = " ".join(buf_livre)
+                if len(livre) <= 280:
+                    cur["alts"]["E"] += " " + livre
             fecha()
-            secao, passagem, buf_livre = sec, "", []
+            if eh_secao(s):
+                secao = sec
+            passagem, buf_livre = "", []
             continue
         m = QRE.match(s)
         if m:
+            puxa_E()
             # texto livre acumulado depois da última alternativa vira passagem se for longo
             if cur and buf_livre:
                 livre = " ".join(buf_livre)
@@ -160,6 +186,8 @@ def parse_vf(linhas):
 def limpa(t):
     t = re.sub(r"\s+", " ", t).strip()
     t = re.sub(r"(\w)- (\w)", r"\1\2", t)  # hifenização de quebra
+    # resto de rodapé/rascunho colado depois do ponto final (sem nenhuma minúscula)
+    t = re.sub(r"(?<=[\.\!\?])\s+[^a-zà-ÿ]*[A-ZÁÂÃÉÊÍÓÔÕÚÇ]{2}[^a-zà-ÿ]*$", "", t)
     return t
 
 

@@ -5,6 +5,17 @@ from da_dc import DA, DC
 from dh_dp_ti import DH, DP, TI
 from lm_cr import LM, CR
 from leis_base import LEIS, NAO_LOCALIZADAS
+import importlib, os
+def extra(mod, nome):
+    # arquivos opcionais com as questões novas (formato com o porquê de cada alternativa)
+    if not os.path.exists(f'/home/claude/autorais/{mod}.py'):
+        return []
+    return list(getattr(importlib.import_module(mod), nome, []))
+NOVAS = {s: extra('novas_' + s.lower(), 'Q') for s in ['LP', 'RLM', 'TI', 'CR', 'LM', 'CTB', 'DA', 'DC', 'DP', 'DH']}
+COMENT = {}
+for f in sorted(os.listdir('/home/claude/autorais')):
+    if f.startswith('coment_') and f.endswith('.py'):
+        COMENT.update(importlib.import_module(f[:-3]).C)
 
 top = json.load(open('/home/claude/topicos.json'))
 T, DISC = top['T'], top['DISC']
@@ -67,8 +78,21 @@ for q in json.load(open('/home/claude/banco_provas.json')):
     q = dict(q)
     q['enunciado'] = limpa(q['enunciado'])
     q['alternativas'] = [limpa(a) for a in q['alternativas']]
-    q['texto'] = texto_id(q.pop('texto_base'))
+    tb = q.pop('texto_base')
+    fx = re.search(r'quest[õo]es\s+(?:de\s+)?(\d+)\s+a\s+(\d+)', tb[:200]) if tb else None
+    if fx and not (int(fx.group(1)) <= int(q['id'].split('-')[-1]) <= int(fx.group(2))):
+        tb = ''   # a questão está fora da faixa a que o texto-base serve
+    q['texto'] = texto_id(tb)
     q['armadilha'] = ''
+    cm = COMENT.get(q['id'])
+    if cm:
+        q['comentario'] = cm['c']; q['armadilha'] = cm.get('t', ''); q['base_legal'] = cm.get('b', q.get('base_legal', ''))
+        if cm.get('p'):
+            assert len(cm['p']) == len(q['alternativas']), q['id']
+            q['porque'] = cm['p']
+        if cm.get('nm'): q['norma'] = cm['nm']
+        if cm.get('d'): q['dica'] = cm['d']
+        q['comentario_ia'] = True
     banco.append(q)
 
 # 2) Banco inicial do usuário (16 questões autorais, revisada=false)
@@ -88,20 +112,41 @@ for q in anexo['questoes']:
 
 # 3) Autorais desta montagem
 DIF = {'f': 'facil', 'm': 'medio', 'd': 'dificil'}
-for sigla, lst in [('CTB', CTB), ('DA', DA), ('DC', DC), ('DH', DH), ('DP', DP), ('TI', TI), ('LM', LM), ('CR', CR)]:
+ANTIGAS = {'CTB': CTB, 'DA': DA, 'DC': DC, 'DH': DH, 'DP': DP, 'TI': TI, 'LM': LM, 'CR': CR}
+PORQUE_ANT = {}
+if os.path.exists('/home/claude/autorais/porque_antigas.py'):
+    PORQUE_ANT = importlib.import_module('porque_antigas').P
+for sigla in ['LP', 'RLM', 'TI', 'CR', 'LM', 'CTB', 'DA', 'DC', 'DP', 'DH']:
+    lst = list(ANTIGAS.get(sigla, [])) + NOVAS[sigla]
     for i, q in enumerate(lst, 1):
         qid = f"au-{sigla.lower()}-{i:03d}"
-        alts = list(q['a'])
-        assert len(alts) == 5, qid
-        correta = alts[LET.index(q['g'])]
-        if not any(re.match(r'^[A-E]\.$', a) for a in alts):
-            rnd = random.Random(qid)
-            rnd.shuffle(alts)
-        gab = LET[alts.index(correta)]
-        banco.append({'id': qid, 'disciplina': DISC[sigla], 'sigla': sigla, 'topico': T[sigla][q['k']], 'tipo': 'multipla_escolha',
-                      'dificuldade': DIF[q['n']], 'texto': '', 'enunciado': q['e'], 'alternativas': alts, 'gabarito': gab,
-                      'base_legal': q['b'], 'comentario': q['c'], 'armadilha': q['t'], 'origem': 'Autoral (montagem da plataforma, dez/2026)',
-                      'fonte_tipo': 'autoral', 'revisada': False, 'banca_estilo': 'Igeduc'})
+        if 'g' in q:      # formato antigo: a = 5 textos, g = letra da correta
+            pares = [(a, '') for a in q['a']]
+            ci = LET.index(q['g'])
+            pq_ant = PORQUE_ANT.get(qid)      # porquês na ordem original de q['a']
+            if pq_ant:
+                assert len(pq_ant) == 5, qid
+                pares = [(a, w) for (a, _), w in zip(pares, pq_ant)]
+        else:             # formato novo: a[0] é a correta; as demais são (texto, por que está errada)
+            assert isinstance(q['a'][0], str) and all(isinstance(x, tuple) and len(x) == 2 for x in q['a'][1:]), qid
+            pares = [(q['a'][0], q.get('pc', q['c']))] + list(q['a'][1:])
+            ci = 0
+        assert len(pares) == 5, qid
+        assert len({a for a, _ in pares}) == 5, ('alternativa repetida', qid)
+        ordem = list(range(5))
+        if not any(re.match(r'^[A-E]\.$', a) for a, _ in pares):
+            random.Random(qid).shuffle(ordem)
+        alts = [pares[j][0] for j in ordem]
+        gab = LET[ordem.index(ci)]
+        item = {'id': qid, 'disciplina': DISC[sigla], 'sigla': sigla, 'topico': T[sigla][q['k']], 'tipo': 'multipla_escolha',
+                'dificuldade': DIF[q['n']], 'texto': '', 'enunciado': q['e'], 'alternativas': alts, 'gabarito': gab,
+                'base_legal': q['b'], 'comentario': q['c'], 'armadilha': q['t'], 'origem': 'Autoral (montagem da plataforma, dez/2026)',
+                'fonte_tipo': 'autoral', 'revisada': False, 'banca_estilo': 'Igeduc'}
+        if any(w for _, w in pares):
+            item['porque'] = [pares[j][1] or (q['c'] if j == ci else '') for j in ordem]
+        if q.get('nm'): item['norma'] = q['nm']
+        if q.get('d'): item['dica'] = q['d']
+        banco.append(item)
 
 # dificuldade das provas: estimativa simples pelo tamanho (para o Jogo do Milhão)
 for q in banco:
