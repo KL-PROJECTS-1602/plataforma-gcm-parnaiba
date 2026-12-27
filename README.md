@@ -41,14 +41,14 @@ A geração de questões por IA só existe dentro do Claude. No GitHub Pages e n
 
 Eliminação: menos de 60 pontos. Desempate: idoso, nota em Trânsito, idade, jurado, sorteio.
 
-## Banco de questões (729)
+## Banco de questões (737)
 
-- **336 de provas reais da Igeduc** (Guarda Municipal, 2026): Altos (PI), Campo Alegre (AL), Jucurutu (RN), Porto Calvo (AL), Tamandaré (PE), Teotônio Vilela (AL) e Trindade (PE), com gabarito oficial. Foram descartadas 16 de história e geografia de outros municípios, 14 sobre o SUSP (fora do edital), 3 fora do conteúdo e 5 anuladas. Provas de certo/errado e de 4 alternativas ficaram de fora por não seguirem o formato do edital.
-- **393 autorais** (`revisada: false`): 377 escritas na montagem da plataforma e 16 do banco inicial. **Não as trate como oficiais antes de revisão humana.**
+- **331 de provas reais da Igeduc** (Guarda Municipal, 2026): Altos (PI), Campo Alegre (AL), Jucurutu (RN), Porto Calvo (AL), Tamandaré (PE), Teotônio Vilela (AL) e Trindade (PE), com gabarito oficial. Todas têm comentário, armadilha e explicação de cada alternativa, escritos por IA e sem revisão humana (`comentario_ia: true`), em `dados/autorais/coment_<prova>.py`. Ficaram de fora questões de história e geografia de outros municípios, do SUSP, anuladas e de matéria que não consta do Anexo II (crimes contra a honra, direito autoral, respeito aos mortos, Estado Democrático de Direito). Provas de certo/errado e de 4 alternativas não seguem o formato do edital.
+- **406 autorais** (`revisada: false`): 390 escritas na montagem da plataforma e 16 do banco inicial. **Não as trate como oficiais antes de revisão humana.**
 - Todos os 110 tópicos do Anexo II têm pelo menos 5 questões.
-- 233 autorais trazem a explicação de cada alternativa (`porque`); as demais mostram a regra, a armadilha e a alternativa correta.
+- 577 questões trazem a explicação de cada alternativa (`porque`); as 160 autorais mais antigas mostram a regra, a armadilha e a alternativa correta.
 
-Extração das provas: `scripts/parse_provas.py` lê cada coluna do PDF com `pdftotext -layout`. A versão anterior embaralhava a ordem das palavras em 44 questões e cortava a alternativa E em 14; `scripts/conferir_extracao.py` compara cada questão com uma segunda leitura do PDF.
+Extração das provas: `scripts/parse_provas.py` lê cada coluna do PDF com `pdftotext -layout`. A versão anterior embaralhava a ordem das palavras em 44 questões e cortava a alternativa E em 14; `scripts/conferir_extracao.py` compara cada questão com uma segunda leitura do PDF. Na leitura questão a questão, 71 tiveram o tópico corrigido e uma recebeu a tabela que estava em imagem no caderno (Porto Calvo, questão 15).
 
 Cada questão tem disciplina e tópico literal do Anexo II.
 

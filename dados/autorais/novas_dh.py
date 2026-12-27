@@ -268,3 +268,16 @@ dict(k="adolescente", n="m", b="ECA (Lei nº 8.069/1990), art. 174",
  c="Comparecendo qualquer dos pais ou o responsável, a autoridade policial libera o adolescente, mediante compromisso de apresentá-lo ao Ministério Público no mesmo dia ou no primeiro dia útil seguinte. A exceção é o ato grave, com repercussão social.",
  t="Aplicar ao adolescente a lógica da prisão de adultos, como a fiança ou o recolhimento comum."),
 ]
+
+# ---- acréscimos para manter 5 questões por tópico depois da reclassificação das provas ----
+Q += [
+dict(k="tco", n="m", b="Lei nº 9.099/1995, art. 76, § 2º, II",
+ e="Segundo o art. 76, § 2º, da Lei nº 9.099/1995, não se admite a proposta de transação penal quando ficar comprovado que o agente:",
+ a=["já foi beneficiado anteriormente, no prazo de cinco anos, pela aplicação de pena restritiva ou multa em transação penal.",
+    ("nunca foi processado criminalmente.", "A falta de processos anteriores favorece a proposta."),
+    ("compareceu ao Juizado acompanhado de advogado.", "A presença de advogado não impede a transação."),
+    ("já foi beneficiado por transação penal há mais de dez anos.", "O impedimento vale por cinco anos."),
+    ("reparou o dano causado à vítima.", "A reparação do dano não impede a transação.")],
+ c="A transação penal não é proposta se o autor foi condenado por crime a pena privativa de liberdade por sentença definitiva, se já foi beneficiado nos últimos cinco anos ou se os antecedentes e as circunstâncias não a recomendarem.",
+ t="Trocar o prazo de cinco anos por outro."),
+]

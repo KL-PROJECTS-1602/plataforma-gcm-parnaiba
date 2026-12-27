@@ -292,3 +292,25 @@ dict(k="pcd", n="d", b="Lei nº 13.146/2015, art. 91",
  c="No art. 91, pune-se quem retém ou utiliza cartão, meio eletrônico ou documento da pessoa com deficiência com o fim de obter vantagem indevida para si ou para outrem. A pena é de detenção de 6 meses a 2 anos e multa, aumentada de um terço se o agente é tutor ou curador.",
  t="Os dois estatutos têm crimes parecidos com finalidades diferentes: garantir dívida (pessoa idosa) e obter vantagem indevida (pessoa com deficiência)."),
 ]
+
+# ---- acréscimos para manter 5 questões por tópico depois da reclassificação das provas ----
+Q += [
+dict(k="geral", n="m", b="Código Penal, art. 16",
+ e="Um homem furtou uma bicicleta do pátio de uma escola municipal. Dias depois, antes do recebimento da denúncia, devolveu-a voluntariamente ao dono, sem danos. Segundo o art. 16 do Código Penal, houve:",
+ a=["arrependimento posterior, com redução da pena de um a dois terços.",
+    ("arrependimento eficaz, respondendo o agente só pelos atos já praticados.", "No arrependimento eficaz o agente impede a consumação; aqui o furto já estava consumado."),
+    ("desistência voluntária, sem punição.", "A desistência ocorre durante a execução, antes da consumação."),
+    ("crime impossível, por ineficácia do meio.", "O crime se consumou; não há crime impossível."),
+    ("extinção da punibilidade pela reparação do dano.", "No furto, a reparação reduz a pena; não extingue a punibilidade.")],
+ c="Nos crimes sem violência ou grave ameaça à pessoa, se o agente, por ato voluntário, repara o dano ou restitui a coisa até o recebimento da denúncia ou da queixa, a pena é reduzida de um a dois terços.",
+ t="Confundir arrependimento eficaz (antes da consumação) com arrependimento posterior (depois dela)."),
+dict(k="geral", n="m", b="Código Penal, art. 4º",
+ e="Um jovem efetuou um disparo contra a vítima dois dias antes de completar 18 anos. A vítima morreu uma semana depois, quando ele já tinha 18 anos. Segundo o art. 4º do Código Penal, considera-se praticado o crime:",
+ a=["no momento da ação ou omissão, ainda que outro seja o momento do resultado; por isso o autor era menor de 18 anos ao tempo do crime.",
+    ("no momento do resultado; por isso o autor responde como adulto.", "O Código adota o momento da conduta, não o do resultado."),
+    ("tanto no momento da ação quanto no do resultado, à escolha da acusação.", "Essa é a regra do lugar do crime (art. 6º), e sem escolha da acusação."),
+    ("no momento em que o fato chega ao conhecimento da autoridade.", "O conhecimento pela autoridade não define o tempo do crime."),
+    ("no momento do oferecimento da denúncia.", "A denúncia é ato processual posterior ao crime.")],
+ c="Para o tempo do crime, o Código Penal adota a teoria da atividade: vale o momento da ação ou omissão. Como o autor tinha menos de 18 anos ao disparar, era inimputável e fica sujeito à legislação especial.",
+ t="Trocar a regra do tempo do crime (atividade) pela do lugar do crime (ubiquidade)."),
+]
