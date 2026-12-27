@@ -4,7 +4,7 @@ Plataforma de estudo para o concurso de **Guarda Civil Municipal de Parnaíba (P
 
 ## Como abrir
 
-- **GitHub Pages:** https://kl-projects-1602.github.io/plataforma-gcm-parnaiba/ (o `index.html` da raiz é o arquivo único). O progresso fica salvo no navegador de cada aluno. O cadastro e o botão **Enviar meu progresso** (página Progresso) mandam os dados para a coordenação pelo Formspree (`https://formspree.io/f/xbdvalgj`).
+- **GitHub Pages:** https://kl-projects-1602.github.io/plataforma-gcm-parnaiba/ (o `index.html` da raiz é o arquivo único). O progresso fica salvo no navegador de cada aluno (aba **Cadastro** no menu). O cadastro, o resultado de cada prova completa (automático) e o botão **Enviar meu progresso** (página Progresso) mandam os dados para a coordenação pelo Formspree (`https://formspree.io/f/xbdvalgj`).
 - **Arquivo único:** `Plataforma-GCM-Parnaiba.html` abre direto no navegador, também sem internet. Para refazê-lo depois de mudar a pasta `plataforma/`: `python3 scripts/build_standalone.py plataforma/ Plataforma-GCM-Parnaiba.html` e copie para `index.html`.
 - **Versão com cadastro na conta e IA:** a mesma página, aberta como artefato no Claude, salva o progresso na conta de cada pessoa, mostra o painel da turma à administradora e gera questões com IA. Lá o Formspree não é usado.
 - **Pasta `plataforma/`:** `index.html` carrega `banco.json`, `edital.json` e `leis.json` (também servida pelo Pages em `/plataforma/`).
@@ -19,7 +19,7 @@ Questões com IA só funcionam dentro do Claude. O plano gratuito do Formspree r
 | Treino | Correção imediata: se acertou, a regra com a norma, a armadilha e a reescrita da alternativa; filtros por disciplina, tópico do Anexo II, origem, dificuldade; rodada de metade do conjunto |
 | Jogo do Milhão | 16 perguntas de R$ 1 mil a R$ 1 milhão, ajudas (eliminar 2, colegas, dica da lei, 3 pulos), ranking da turma |
 | Fechar o edital | Cronograma diário de 04/01/2027 a 04/04/2027 (ajustável), dois tópicos por dia, missão de X questões, calendário e % do edital fechado |
-| Questões com IA | Gera questões no estilo Igeduc por tópico; em Legislação Municipal e Conhecimentos Regionais só usa o texto oficial carregado |
+| Questões com IA | Gera 10, 20 ou 60 questões no estilo Igeduc: edital completo (na proporção da prova; 60 = prova completa com nota pelos pesos), uma disciplina ou um tópico; responde em treino ou em simulado cronometrado. Em Legislação Municipal e Conhecimentos Regionais só usa o texto oficial carregado. Só funciona dentro do Claude |
 | Meu progresso | Acerto por disciplina, tópicos fracos, notas das provas, revisão das erradas, backup |
 | Leis de Parnaíba | Textos lidos em fontes oficiais e lista do que não foi localizado |
 

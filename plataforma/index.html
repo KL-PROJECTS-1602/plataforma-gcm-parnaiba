@@ -79,12 +79,20 @@ main{padding:22px 0 60px}
 .badge.ia{background:light-dark(#e3dcff,#2e2750);color:light-dark(#3b2d8f,#c9bfff)}
 .badge.real{background:light-dark(#d6efe2,#123a28);color:light-dark(#145a35,#8be3b4)}
 .bar{height:10px;border-radius:9px;background:var(--soft);overflow:hidden}.bar i{display:block;height:100%;background:var(--band)}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}
+.opts label{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;background:var(--card);margin:0;min-height:44px}
+.opts label small{font-weight:400;color:var(--mute)}
+.opts input{width:18px;min-height:18px;margin:0;accent-color:var(--band)}
+.opts label:has(input:checked){border-color:var(--band);box-shadow:0 0 0 2px color-mix(in srgb,var(--band) 30%,transparent)}
+.opts.big label{flex:1 1 90px;justify-content:center;font-size:18px}
+.bar i.anim{transition:width .4s}
 .note{border-left:4px solid var(--sun);background:var(--soft);padding:10px 14px;border-radius:8px}
 table{border-collapse:collapse;width:100%}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:14px;color:var(--mute)}
 </style>
 <main class="wrap">
 
 <section class="view" id="v-inicio">
+  <div id="home-cad"></div>
   <div class="grid" id="home-kpis"></div>
   <div class="grid" style="margin-top:16px">
     <div class="card" id="home-missao"><h3>Missão de hoje</h3><p class="muted">Carregando o banco de questões…</p></div>
@@ -290,8 +298,9 @@ function origemBadge(q){
   if(q.fonte_tipo==='ia')return `<span class="badge ia">Gerada por IA · sem revisão humana</span>`;
   return `<span class="badge warn">Autoral · sem revisão humana</span>`;
 }
+const txtDe=q=>(q.texto&&S.DATA.textos[q.texto])||q.texto_ia||'';
 function qHTML(q,num,opt={}){
-  const t=q.texto&&S.DATA.textos[q.texto];
+  const t=txtDe(q);
   return `<article class="q">
     <div class="meta">${num?`<span class="badge">Questão ${num}</span>`:''}<span class="badge">${esc(q.disciplina)}</span>${origemBadge(q)}</div>
     <p class="small muted" style="margin:-4px 0 10px">${esc(q.topico)}</p>
@@ -319,7 +328,7 @@ async function explicarIA(q,resp,box){
   if(!S.sample)return;
   const out=box.querySelector('.ia-out');const btn=box.querySelector('.ia-exp');if(btn)btn.disabled=true;
   out.innerHTML='<div class="step"><h4>IA</h4><p style="margin:0" class="muted">Pensando…</p></div>';
-  const t=q.texto&&S.DATA.textos[q.texto];
+  const t=txtDe(q);
   const prompt=`Você é professor de concursos e corrige uma questão da prova objetiva de Guarda Civil Municipal de Parnaíba (PI), banca Igeduc, Edital 001/2026.
 ${t?'TEXTO-BASE:\n'+t.slice(0,3500)+'\n':''}
 QUESTÃO: ${q.enunciado}
@@ -337,13 +346,13 @@ Não contrarie o gabarito oficial.`;
 const iaErro=e=>({not_granted:'A IA não foi autorizada nesta visualização.',rate_limited:'Limite de uso da IA atingido. Tente mais tarde.',invalid_json:'A IA respondeu fora do formato. Tente de novo.',refused:'A IA recusou este pedido.',cancelled:'Cancelado.'}[e?.code]||'A IA não respondeu agora. Tente de novo.');
 
 /* ---------- navegação ---------- */
-const VIEWS=[['inicio','Início'],['prova','Prova completa'],['treino','Treino'],['milhao','Jogo do Milhão'],['edital','Fechar o edital'],['ia','Questões com IA'],['progresso','Meu progresso'],['leis','Leis de Parnaíba'],['admin','Administração']];
+const VIEWS=[['inicio','Início'],['prova','Prova completa'],['treino','Treino'],['milhao','Jogo do Milhão'],['edital','Fechar o edital'],['ia','Questões com IA'],['progresso','Meu progresso'],['cadastro','Cadastro'],['leis','Leis de Parnaíba'],['admin','Administração']];
 function renderNav(){
-  $('#nav').innerHTML=VIEWS.filter(v=>v[0]!=='admin'||S.owner).map(([k,n])=>`<a href="#${k}" ${S.view===k?'aria-current="page"':''}>${n}</a>`).join('');
+  $('#nav').innerHTML=VIEWS.filter(v=>v[0]!=='admin'||S.owner).map(([k,n])=>`<a href="#${k}" ${S.view===k?'aria-current="page"':''}>${k==='cadastro'?(S.data.perfil?'Meu cadastro':'Cadastre-se'):n}</a>`).join('');
 }
 function go(v){if(location.hash!=='#'+v)location.hash=v;else show(v)}
 function show(v){
-  if(!VIEWS.some(x=>x[0]===v)&&v!=='cadastro')v='inicio';
+  if(!VIEWS.some(x=>x[0]===v))v='inicio';
   S.view=v;document.body.classList.toggle('compact',v!=='inicio');document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));renderNav();render();
 }
 addEventListener('hashchange',()=>show(location.hash.slice(1)||'inicio'));
@@ -363,6 +372,8 @@ function rInicio(){
   const provas=S.data.hist.filter(h=>h.tipo==='prova');const melhor=provas.reduce((m,h)=>Math.max(m,h.nota),0);
   const seq=sequencia();
   $('#home-kpis').innerHTML=[[t,'questões respondidas'],[t?Math.round(a/t*100)+'%':'—','de acerto geral'],[provas.length?fmtN(melhor):'—','melhor nota em prova completa (de 100)'],[seq,'dias seguidos estudando']].map(([b,s])=>`<div class="card kpi"><b>${b}</b><span>${s}</span></div>`).join('');
+  const pf=S.data.perfil;
+  $('#home-cad').innerHTML=pf?'':`<div class="card" style="margin-bottom:16px;border-color:var(--acc)"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0 0 4px">Faça seu cadastro para guardar o progresso</h3><p class="muted small" style="margin:0">${S.remote?'Com o cadastro, seu avanço fica salvo na sua conta.':'Com o cadastro, seu avanço fica salvo neste navegador e a coordenação recebe seus dados.'}</p></div><button class="pri" data-go="cadastro">Cadastrar agora</button></div></div>`;
   const m=missaoHoje();
   $('#home-missao').innerHTML=`<h3>Missão de hoje</h3>${m.html}`;
   const n=S.DATA.questoes.length,real=S.DATA.questoes.filter(q=>q.fonte_tipo==='prova_anterior').length;
@@ -375,7 +386,7 @@ function sequencia(){let n=0;const d=new Date();if(!S.data.dias[dkey(d)])d.setDa
 function rCad(){
   const p=S.data.perfil||{};
   $('#cad-box').innerHTML=`<div class="card" style="max-width:640px"><h2>${S.data.perfil?'Seu cadastro':'Cadastre-se para salvar seu avanço'}</h2>
-  <p class="muted">${S.remote?'Seu progresso fica salvo na sua conta e abre em qualquer aparelho.':foraDoClaude()?'Seu progresso fica salvo neste navegador: use sempre o mesmo aparelho e o mesmo navegador, ou guarde um backup na página Progresso. O cadastro é enviado à coordenação da plataforma.':'Sem conexão com o banco de dados: o progresso ficará só neste navegador até a próxima abertura conectada.'}</p>
+  <p class="muted">${S.remote?'Seu progresso fica salvo na sua conta e abre em qualquer aparelho.':foraDoClaude()?'Seu progresso fica salvo neste navegador: use sempre o mesmo aparelho e o mesmo navegador, ou guarde um backup na página Progresso. O cadastro e o resultado de cada prova completa são enviados à coordenação da plataforma.':'Sem conexão com o banco de dados: o progresso ficará só neste navegador até a próxima abertura conectada.'}</p>
   <form id="fcad"><label for="c-nome">Nome completo</label><input id="c-nome" required maxlength="80" value="${esc(p.nome||'')}">
   <label for="c-email">E-mail (opcional)</label><input id="c-email" type="email" maxlength="120" value="${esc(p.email||'')}">
   <label for="c-meta">Meta de pontos na prova objetiva</label><input id="c-meta" type="number" min="60" max="100" step="1" value="${p.meta||75}">
@@ -387,7 +398,7 @@ function rCad(){
     if(foraDoClaude()){const novo=!p.nome;enviarFormspree(Object.assign({_subject:'GCM Parnaíba: '+(novo?'novo cadastro':'cadastro atualizado')+' de '+S.data.perfil.nome,tipo:novo?'cadastro':'cadastro atualizado',data:new Date().toLocaleString('pt-BR')},dadosPessoa()))
       .then(()=>{S.data.cadastroEnviado=Date.now();saveLocal();setSync('cadastro salvo e enviado à coordenação')})
       .catch(()=>setSync('cadastro salvo neste navegador; o envio à coordenação falhou'))}
-    go('inicio')};
+    renderNav();go('inicio')};
 }
 
 /* ---------- prova completa ---------- */
@@ -407,31 +418,34 @@ function montarProva(){
   }
   return out.map(q=>q.id);
 }
+function limpaSess(){const s=S.sess;if(!s||!S.DATA)return;const by=BYID();const k=s.ids?'ids':s.fila?'fila':null;if(!k)return;const v=s[k].filter(id=>by.has(id));if(v.length!==s[k].length){s[k]=v;s.i=Math.min(s.i||0,Math.max(0,v.length-1));if(!v.length)S.sess=null;guardaSess()}}
 function rProva(){
-  const s=S.sess&&S.sess.tipo==='prova'?S.sess:null;
+  limpaSess();const s=S.sess&&S.sess.tipo==='prova'?S.sess:null;
   if(!s){
     const ult=S.data.hist.filter(h=>h.tipo==='prova').slice(-1)[0];
     $('#prova-box').innerHTML=`<div class="plan"><div class="card"><h2>Prova completa no formato do edital</h2>
     <p>60 questões de 5 alternativas, na ordem do caderno da Igeduc: 30 de Conhecimentos Gerais e 30 de Conhecimentos Específicos. Cronômetro de 4 horas, cartão-resposta, marcação de dúvida e gabarito só depois da entrega.</p>
     <p class="note small">Trânsito, Conhecimentos Regionais, Legislação Municipal e parte de Direitos Humanos ainda não têm questões de provas reais da Igeduc no banco: nessas disciplinas a prova usa questões autorais, marcadas como sem revisão humana. O resultado mostra quantas foram usadas e não deve ser tratado como oficial.</p>
-    <div class="row"><button class="pri" id="p-ini">Começar a prova</button>${ult?`<span class="muted small">Última nota: ${fmtN(ult.nota)} pontos em ${fmtD(ult.dia)}</span>`:''}</div></div>
+    <div class="row"><button class="pri" id="p-ini">Começar a prova com o banco</button><button id="p-ia">Gerar prova completa com IA</button>${ult?`<span class="muted small">Última nota: ${fmtN(ult.nota)} pontos em ${fmtD(ult.dia)}</span>`:''}</div>
+    <p class="small muted">${S.sample?'Com IA: 60 questões inéditas na distribuição do edital, geradas na hora (leva alguns minutos).':'A prova gerada por IA só funciona quando a plataforma é aberta dentro do Claude.'}</p></div>
     <div class="card"><h3>Regras aplicadas</h3><ul class="small" style="padding-left:18px;margin:0"><li>Cada disciplina com o número de questões e o valor do edital (item 3.1.3).</li><li>Eliminação com menos de 60 pontos (item 3.1.4).</li><li>Questão em branco vale zero; não há desconto por erro.</li><li>Desempate: idoso, depois nota em Trânsito (item 9.4.6).</li></ul></div></div>`;
     $('#p-ini').onclick=()=>{S.sess={tipo:'prova',ids:montarProva(),resp:{},duv:{},i:0,fim:Date.now()+240*60e3,ini:Date.now()};guardaSess();rProva()};
+    $('#p-ia').onclick=()=>{S._iaPre={n:60,escopo:'edital',modo:'simulado'};go('ia')};
     return;
   }
   if(s.entregue)return rProvaRes(s);
   const by=BYID();const q=by.get(s.ids[s.i]);const d=discBy(q.sigla);
   $('#prova-box').innerHTML=`<div class="plan"><div>${s.i===0||by.get(s.ids[s.i-1]).sigla!==q.sigla?`<p class="small muted" style="margin:0 0 6px">${esc(d.grupo)} · ${esc(d.nome)} (${d.n} questões, ${fmtN(d.peso)} ponto${d.peso>1?'s':''} cada)</p>`:''}${qHTML(q,s.i+1,{abrirTexto:true})}
     <div class="row" style="margin-top:12px"><button id="p-ant" ${s.i===0?'disabled':''}>Anterior</button><button id="p-duv">${s.duv[q.id]?'Tirar dúvida':'Marcar dúvida'}</button><button class="dark" id="p-prox" ${s.i===s.ids.length-1?'disabled':''}>Próxima</button></div></div>
-    <aside class="card"><div class="timer" id="p-tempo">--:--:--</div><p class="small muted" style="margin:0 0 10px">${Object.keys(s.resp).length} de 60 respondidas</p>
+    <aside class="card"><div class="timer" id="p-tempo">--:--:--</div><p class="small muted" style="margin:0 0 10px">${s.titulo?esc(s.titulo)+' · ':''}${Object.keys(s.resp).length} de ${s.ids.length} respondidas</p>
     <div class="pgrid">${s.ids.map((id,i)=>`<button data-i="${i}" class="${s.resp[id]?'r':''} ${s.duv[id]?'d':''} ${i===s.i?'cur':''}" aria-label="Questão ${i+1}">${i+1}</button>`).join('')}</div>
-    <div class="row" style="margin-top:14px"><button class="pri" id="p-ent">Entregar prova</button></div><p class="small muted">Barra amarela: dúvida.</p></aside></div>`;
+    <div class="row" style="margin-top:14px"><button class="pri" id="p-ent">Entregar ${s.oficial===false||s.ids.length!==60?'simulado':'prova'}</button></div><p class="small muted">Barra amarela: dúvida.</p></aside></div>`;
   const box=$('#prova-box');
   box.querySelectorAll('.alt').forEach(b=>{if(s.resp[q.id]===b.dataset.alt)b.classList.add('sel');b.onclick=()=>{s.resp[q.id]=b.dataset.alt;guardaSess();rProva()}});
   $('#p-ant').onclick=()=>{s.i--;guardaSess();rProva()};$('#p-prox').onclick=()=>{s.i++;guardaSess();rProva()};
   $('#p-duv').onclick=()=>{s.duv[q.id]=!s.duv[q.id];guardaSess();rProva()};
   box.querySelectorAll('.pgrid button').forEach(b=>b.onclick=()=>{s.i=+b.dataset.i;guardaSess();rProva()});
-  $('#p-ent').onclick=()=>{const falta=60-Object.keys(s.resp).length;
+  $('#p-ent').onclick=()=>{const falta=s.ids.length-Object.keys(s.resp).length;
     if(falta&&!$('#p-ent').dataset.conf){$('#p-ent').dataset.conf=1;$('#p-ent').textContent=`Entregar com ${falta} em branco?`;return}
     entregar(s)};
   tick();
@@ -445,32 +459,40 @@ function entregar(s){
   for(const d of D())por[d.sigla]={a:0,n:0,pts:0};
   for(const id of s.ids){const q=by.get(id);const d=discBy(q.sigla);por[q.sigla].n++;if(q.revisada===false)naoRev++;
     const r=s.resp[id];if(r){const ok=registrar(q,r);if(ok){por[q.sigla].a++;por[q.sigla].pts+=d.peso;nota+=d.peso}}}
-  s.entregue=true;s.nota=nota;s.por=por;s.naoRev=naoRev;s.dur=Math.round((Date.now()-s.ini)/6e4);
-  S.data.hist.push({tipo:'prova',dia:hoje(),ts:Date.now(),nota,acertos:Object.values(por).reduce((a,x)=>a+x.a,0),total:60,por:Object.fromEntries(Object.entries(por).map(([k,v])=>[k,v.a])),naoRev});
+  const pmax=s.ids.reduce((a,id)=>a+discBy(by.get(id).sigla).peso,0);
+  const oficial=s.ids.length===60&&D().every(d=>por[d.sigla].n===d.n);
+  s.entregue=true;s.oficial=oficial;s.pts=nota;s.pmax=pmax;s.nota=oficial?nota:Math.round(nota/pmax*1000)/10;s.por=por;s.naoRev=naoRev;s.dur=Math.round((Date.now()-s.ini)/6e4);
+  S.data.hist.push({tipo:oficial?'prova':'simulado',dia:hoje(),ts:Date.now(),nota:s.nota,pts:nota,pmax,acertos:Object.values(por).reduce((a,x)=>a+x.a,0),total:s.ids.length,ia:!!s.ia,por:Object.fromEntries(Object.entries(por).map(([k,v])=>[k,v.a])),naoRev});
   if(S.data.hist.length>300)S.data.hist=S.data.hist.slice(-300);
   save();guardaSess();rProva();
+  if(foraDoClaude()&&S.data.perfil){const rot=oficial?'prova completa':'simulado';
+    enviarFormspree(Object.assign({_subject:`GCM Parnaíba: ${rot} de ${S.data.perfil.nome} (${fmtN(s.nota)}${oficial?' pontos':'% dos pontos'})`,tipo:rot,data:new Date().toLocaleString('pt-BR'),
+      nota_desta_prova:fmtN(s.nota)+(oficial?' de 100':'%'),acertos_desta_prova:Object.values(por).reduce((a,x)=>a+x.a,0)+' de '+s.ids.length,tempo_min:s.dur,
+      desta_prova_por_disciplina:D().filter(d=>por[d.sigla].n).map(d=>d.nome+': '+por[d.sigla].a+'/'+por[d.sigla].n).join('\n')},dadosPessoa(),resumoProgresso()))
+      .then(()=>{S.data.ultimoEnvio=Date.now();saveLocal();setSync('resultado enviado à coordenação')}).catch(()=>{})}
 }
 function rProvaRes(s){
-  const aprov=s.nota>=60;const by=BYID();
-  $('#prova-box').innerHTML=`<div class="card"><h2>${fmtN(s.nota)} pontos de 100 · ${aprov?'aprovado na prova objetiva':'eliminado (abaixo de 60)'}</h2>
-  <p class="muted">Tempo usado: ${s.dur} min. Pontos em Trânsito (desempate): ${fmtN(s.por.CTB.pts)}. ${S.data.perfil?`Sua meta: ${S.data.perfil.meta} pontos.`:''}</p>
-  ${s.naoRev?`<p class="note small">${s.naoRev} das 60 questões são autorais ou de IA, sem revisão humana. Este simulado não é oficial.</p>`:''}
-  <div class="scroll"><table><thead><tr><th>Disciplina</th><th>Acertos</th><th>Pontos</th><th style="width:35%">Aproveitamento</th></tr></thead><tbody>${D().map(d=>{const p=s.por[d.sigla];return`<tr><td>${esc(d.nome)}</td><td>${p.a}/${p.n}</td><td>${fmtN(p.pts)} de ${fmtN(d.n*d.peso)}</td><td><div class="bar"><i style="width:${p.n?p.a/p.n*100:0}%"></i></div></td></tr>`}).join('')}</tbody></table></div>
-  <div class="row" style="margin-top:14px"><button class="pri" id="r-nova">Nova prova</button><button id="r-err">Treinar as que errei</button></div></div>
+  const aprov=s.nota>=60;const by=BYID();const ofi=s.oficial!==false&&s.ids.length===60;
+  $('#prova-box').innerHTML=`<div class="card">${ofi?`<h2>${fmtN(s.nota)} pontos de 100 · ${aprov?'aprovado na prova objetiva':'eliminado (abaixo de 60)'}</h2>`
+    :`<h2>${fmtN(s.nota)}% dos pontos · ${esc(s.titulo||'Simulado')} de ${s.ids.length} questões</h2><p class="muted">${fmtN(s.pts)} de ${fmtN(s.pmax)} pontos possíveis, pelos pesos do edital. Na prova real, quem fica abaixo de 60 pontos de 100 é eliminado.</p>`}
+  <p class="muted">Tempo usado: ${s.dur} min.${s.por.CTB.n?` Pontos em Trânsito (desempate): ${fmtN(s.por.CTB.pts)}.`:''} ${S.data.perfil&&ofi?`Sua meta: ${S.data.perfil.meta} pontos.`:''}</p>
+  ${s.naoRev?`<p class="note small">${s.naoRev} das ${s.ids.length} questões são autorais ou geradas por IA, sem revisão humana. Este ${ofi?'simulado':'resultado'} não é oficial.</p>`:''}
+  <div class="scroll"><table><thead><tr><th>Disciplina</th><th>Acertos</th><th>Pontos</th><th style="width:35%">Aproveitamento</th></tr></thead><tbody>${D().filter(d=>s.por[d.sigla].n).map(d=>{const p=s.por[d.sigla];return`<tr><td>${esc(d.nome)}</td><td>${p.a}/${p.n}</td><td>${fmtN(p.pts)} de ${fmtN(p.n*d.peso)}</td><td><div class="bar"><i style="width:${p.n?p.a/p.n*100:0}%"></i></div></td></tr>`}).join('')}</tbody></table></div>
+  <div class="row" style="margin-top:14px"><button class="pri" id="r-nova">${s.ia?'Gerar outras com IA':'Nova prova'}</button><button id="r-err">Treinar as que errei</button></div></div>
   <h3 style="margin-top:22px">Gabarito comentado</h3><div id="r-lista" style="display:grid;gap:14px"></div>`;
   const lst=$('#r-lista');
   s.ids.forEach((id,i)=>{const q=by.get(id);const w=document.createElement('div');w.innerHTML=qHTML(q,i+1);const r=s.resp[id];
     w.querySelectorAll('.alt').forEach(b=>{b.disabled=true;if(b.dataset.alt===q.gabarito)b.classList.add('ok');else if(b.dataset.alt===r)b.classList.add('no')});
     const fb=w.querySelector('.fb');fb.innerHTML=r?feedbackHTML(q,r):`<div class="step"><span class="res no">Em branco. A correta é a ${q.gabarito}.</span></div>`;
     const bx=fb.querySelector('.ia-exp');if(bx)bx.onclick=()=>explicarIA(q,r||'em branco',fb);lst.append(w)});
-  $('#r-nova').onclick=()=>{S.sess=null;guardaSess();rProva()};
+  $('#r-nova').onclick=()=>{const ia=s.ia;S.sess=null;guardaSess();ia?go('ia'):rProva()};
   $('#r-err').onclick=()=>{const ids=s.ids.filter(id=>s.resp[id]!==by.get(id).gabarito);S.sess={tipo:'treino',fila:ids,i:0,resp:{},titulo:'Erros da prova'};guardaSess();go('treino')};
 }
 function guardaSess(){try{localStorage.setItem(LSP,JSON.stringify(S.sess))}catch(e){}}
 
 /* ---------- treino ---------- */
 function rTreino(){
-  const s=S.sess&&S.sess.tipo==='treino'?S.sess:null;
+  limpaSess();const s=S.sess&&S.sess.tipo==='treino'?S.sess:null;
   if(!s)return rTreinoForm();
   const by=BYID();
   if(s.i>=s.fila.length){const a=s.fila.filter(id=>s.resp[id]===by.get(id)?.gabarito).length;
@@ -677,45 +699,109 @@ function baseLei(sigla,topico){
   if(sigla==='LM'){if(/Orgânica/.test(topico))return L.lom;if(/1\.989/.test(topico))return L.l1989;if(/LC nº 023/.test(topico))return L.lc}
   return null;
 }
-function rIA(){
-  const pre=S._iaPre||{};
-  $('#ia-box').innerHTML=`<div class="plan"><form class="card" id="fia"><h2>Questões com IA no estilo Igeduc</h2>
-  ${S.sample?'':'<p class="note">A IA não está disponível nesta visualização. Abra a plataforma no Claude, conectado à sua conta, e autorize o uso quando for pedido.</p>'}
-  <p class="muted">A IA cria questões inéditas de cinco alternativas para o tópico escolhido. Em Legislação Municipal e Conhecimentos Regionais, ela só pode usar o texto das leis e os dados oficiais carregados na plataforma. As questões ficam marcadas como geradas por IA, sem revisão humana, e entram no seu treino.</p>
-  <label for="ia-disc">Disciplina</label><select id="ia-disc">${D().map(d=>`<option value="${d.sigla}" ${pre.s===d.sigla?'selected':''}>${esc(d.nome)}</option>`).join('')}</select>
-  <label for="ia-top">Tópico do Anexo II</label><select id="ia-top"></select>
-  <div class="grid" style="gap:10px"><div><label for="ia-n">Quantas</label><select id="ia-n"><option>3</option><option>5</option><option>1</option></select></div><div><label for="ia-dif">Dificuldade</label><select id="ia-dif"><option value="medio">Média</option><option value="facil">Fácil</option><option value="dificil">Difícil</option></select></div></div>
-  <p class="small" id="ia-aviso"></p>
-  <div class="row"><button class="pri" type="submit" id="ia-go" ${S.sample?'':'disabled'}>Gerar e treinar</button><button type="button" id="ia-stop" hidden>Parar</button></div><p id="ia-st" class="small muted"></p></form>
-  <div class="card"><h3>Suas questões de IA</h3><p class="small muted">${(S.data.ia||[]).length} guardadas (até 60; as mais antigas saem primeiro).</p><div class="row"><button id="ia-tr" ${(S.data.ia||[]).length?'':'disabled'}>Treinar todas</button></div></div></div>`;
-  const disc=$('#ia-disc'),top=$('#ia-top');
-  const fill=()=>{top.innerHTML=S.DATA.edital.topicos[disc.value].map(t=>`<option ${pre.t===t?'selected':''}>${esc(t)}</option>`).join('');aviso()};
-  const aviso=()=>{const t=top.value;const semf=SEM_FONTE(t);$('#ia-go').disabled=!S.sample||semf;
-    $('#ia-aviso').textContent=semf?'Sem fonte oficial carregada para este tópico: a IA não vai gerar questões para não inventar conteúdo.':(baseLei(disc.value,t)?'A IA usará somente o texto oficial carregado: '+baseLei(disc.value,t).titulo+'.':'')};
-  disc.onchange=fill;top.onchange=aviso;fill();S._iaPre=null;
-  $('#ia-tr').onclick=()=>{S.sess={tipo:'treino',fila:shuffle(S.data.ia).map(q=>q.id),i:0,resp:{},titulo:'Questões de IA'};guardaSess();go('treino')};
-  let ctl=null;$('#ia-stop').onclick=()=>ctl?.abort();
-  $('#fia').onsubmit=async e=>{e.preventDefault();if(!S.sample)return;
-    const s=disc.value,t=top.value,n=+$('#ia-n').value,dif=$('#ia-dif').value;const d=discBy(s);const base=baseLei(s,t);
-    const ex=ALL().find(q=>q.sigla===s&&q.fonte_tipo==='prova_anterior'&&!q.texto)||ALL().find(q=>q.fonte_tipo==='prova_anterior'&&!q.texto);
-    const prompt=`Você é elaborador de questões da banca Instituto Igeduc. Crie ${n} questão(ões) INÉDITA(S) para o concurso de Guarda Civil Municipal de Parnaíba (PI), Edital nº 001/2026, prova objetiva em 11/04/2027.
+const IA_MAX=200;
+const topicosIA=s=>S.DATA.edital.topicos[s].filter(t=>!SEM_FONTE(t));
+function cotasIA(N){
+  const ds=D(),tot=ds.reduce((a,d)=>a+d.n,0);
+  const c=ds.map(d=>{const x=d.n*N/tot;return{s:d.sigla,k:Math.floor(x),r:x-Math.floor(x),z:Math.random()}});
+  let falta=N-c.reduce((a,x)=>a+x.k,0);
+  c.slice().sort((a,b)=>b.r-a.r||a.z-b.z).forEach(x=>{if(falta>0){x.k++;falta--}});
+  return c;
+}
+function planoIA(N,escopo,sig,top){
+  const itens=[];const add=(s,k)=>{const ts=shuffle(topicosIA(s));for(let i=0;i<k;i++)itens.push({s,t:ts[i%ts.length]})};
+  if(escopo==='edital'){for(const c of cotasIA(N))if(c.k)add(c.s,c.k)}
+  else if(escopo==='disciplina')add(sig,N);
+  else for(let i=0;i<N;i++)itens.push({s:sig,t:top});
+  const lotes=[];let cur=null;
+  for(const it of itens){const lim=it.s==='LP'?3:5;if(!cur||cur.s!==it.s||cur.itens.length>=lim){cur={s:it.s,itens:[]};lotes.push(cur)}cur.itens.push(it.t)}
+  return lotes;
+}
+function promptIA(lote,dif,evitar){
+  const d=discBy(lote.s),k=lote.itens.length,mesmo=lote.itens.every(t=>t===lote.itens[0]);
+  const bases=[...new Set(lote.itens.map(t=>baseLei(lote.s,t)).filter(Boolean))];
+  const ex=ALL().find(q=>q.sigla===lote.s&&q.fonte_tipo==='prova_anterior'&&!q.texto)||ALL().find(q=>q.fonte_tipo==='prova_anterior'&&!q.texto);
+  return `Você é elaborador de questões da banca Instituto Igeduc. Crie ${k} questão(ões) INÉDITA(S) para o concurso de Guarda Civil Municipal de Parnaíba (PI), Edital nº 001/2026, prova objetiva em 11/04/2027.
 Formato obrigatório do edital: múltipla escolha com 5 alternativas (A a E) e uma única correta.
-Disciplina: ${d.nome}. Tópico literal do Anexo II do edital: "${t}". Dificuldade: ${dif}.
-Estilo Igeduc: enunciado contextualizado, de preferência numa situação de trabalho de um guarda civil em Parnaíba; comando do tipo "assinale a alternativa CORRETA"; alternativas completas e de tamanho parecido; distratores plausíveis (troca de prazo, pena, competência, sujeito, ou termo absoluto); nada de "todas as anteriores".
-Legislação: use a redação vigente em 30/11/2026, data de publicação do edital. Não invente artigos, súmulas ou julgados; se não tiver certeza de um número ou de uma data, não o use.
-${base?`FONTE OBRIGATÓRIA: use EXCLUSIVAMENTE o texto abaixo (${base.titulo}). Cada afirmação correta da questão precisa estar nele; os distratores devem contrariá-lo. Não acrescente fatos que não estejam no texto.\nTEXTO:\n${base.texto}\n`:''}
-${ex?`Exemplo real do estilo da banca (não copie):\n${ex.enunciado}\n${ex.alternativas.map((a,i)=>LET[i]+') '+a).join('\n')}\n`:''}
-Varie a letra do gabarito entre as questões.
-Responda só com JSON: {"questoes":[{"enunciado":"...","alternativas":["...","...","...","...","..."],"gabarito":"A","base_legal":"norma e artigo","comentario":"2 a 4 frases com a regra e o artigo","armadilha":"o que torna as alternativas erradas atraentes"}]}`;
-    $('#ia-go').disabled=true;$('#ia-stop').hidden=false;$('#ia-st').textContent='Gerando… isso pode levar até um minuto.';ctl=new AbortController();
-    try{const r=await S.sample.json(prompt,{modelTier:'default',signal:ctl.signal,cache:false});
-      const qs=(r&&Array.isArray(r.questoes)?r.questoes:[]).filter(x=>x&&typeof x.enunciado==='string'&&Array.isArray(x.alternativas)&&x.alternativas.length===5&&LET.includes(String(x.gabarito).trim().toUpperCase()));
-      if(!qs.length)throw{code:'invalid_json'};
-      const ts=Date.now();const novas=qs.map((x,i)=>({id:`ia-${ts}-${i}`,disciplina:d.nome,sigla:s,topico:t,tipo:'multipla_escolha',dificuldade:dif,texto:'',enunciado:String(x.enunciado),alternativas:x.alternativas.map(a=>String(a).replace(/^\s*[A-E][).]\s*/,'')),gabarito:String(x.gabarito).trim().toUpperCase(),base_legal:String(x.base_legal||''),comentario:String(x.comentario||''),armadilha:String(x.armadilha||''),origem:'Gerada por IA em '+fmtD(hoje()),fonte_tipo:'ia',revisada:false,banca_estilo:'Igeduc'}));
-      S.data.ia=(S.data.ia||[]).concat(novas).slice(-60);save();
-      S.sess={tipo:'treino',fila:novas.map(q=>q.id),i:0,resp:{},titulo:'Questões de IA'};guardaSess();go('treino');
-    }catch(err){$('#ia-st').textContent=iaErro(err);if(err.code==='not_granted'||err.code==='sampling_disabled'){S.sample=null}}
-    finally{const b=$('#ia-go');if(b)b.disabled=!S.sample;const st=$('#ia-stop');if(st)st.hidden=true}};
+Disciplina: ${d.nome}.
+${mesmo?`Tópico literal do Anexo II do edital: "${lote.itens[0]}".${k>1?' Cada questão deve cobrar um aspecto diferente do tópico.':''}`:`Faça uma questão para cada tópico literal do Anexo II abaixo, na mesma ordem, e ponha no campo "item" o número do tópico:\n${lote.itens.map((t,i)=>(i+1)+'. '+t).join('\n')}`}
+Dificuldade: ${dif==='misto'?'variada (misture fácil, média e difícil)':{facil:'fácil',medio:'média',dificil:'difícil'}[dif]}.
+Estilo Igeduc: enunciado contextualizado, de preferência numa situação de trabalho de um guarda civil em Parnaíba; comando do tipo "assinale a alternativa CORRETA" (ou INCORRETA, com destaque); alternativas completas e de tamanho parecido; distratores plausíveis (troca de prazo, pena, competência, sujeito, ou termo absoluto); nada de "todas as anteriores".
+${lote.s==='LP'?'Língua Portuguesa: quando o tópico pedir leitura (compreensão e interpretação, tipologia, gêneros, coesão e coerência, significação das palavras, reescrita), escreva um texto original de 8 a 14 linhas no campo "texto" e baseie a questão nele. Nos demais tópicos, deixe "texto" vazio e traga as frases analisadas no próprio enunciado.\n':''}Legislação: use a redação vigente em 30/11/2026, data de publicação do edital. Não invente artigos, súmulas ou julgados; se não tiver certeza de um número ou de uma data, não o use.
+${bases.length?`FONTE OBRIGATÓRIA: use EXCLUSIVAMENTE os textos abaixo. Cada afirmação correta precisa estar neles; os distratores devem contrariá-los. Não acrescente fatos que não estejam nos textos.\n${bases.map(b=>'### '+b.titulo+'\n'+b.texto).join('\n\n')}\n`:''}${evitar.length?`Não repita nem parafraseie estas questões já criadas:\n${evitar.map(e=>'- '+e).join('\n')}\n`:''}${ex?`Exemplo real do estilo da banca (não copie):\n${ex.enunciado}\n${ex.alternativas.map((a,i)=>LET[i]+') '+a).join('\n')}\n`:''}Varie a letra do gabarito entre as questões.
+Responda só com JSON: {"questoes":[{"item":1,"texto":"","enunciado":"...","alternativas":["...","...","...","...","..."],"gabarito":"A","dificuldade":"facil","base_legal":"norma e artigo","comentario":"2 a 4 frases com a regra e o artigo","armadilha":"o que torna as alternativas erradas atraentes"}]}`;
+}
+const okIA=x=>x&&typeof x.enunciado==='string'&&Array.isArray(x.alternativas)&&x.alternativas.length===5&&LET.includes(String(x.gabarito).trim().toUpperCase());
+async function gerarLoteIA(lote,li,ts,dif,signal,evitar){
+  const r=await S.sample.json(promptIA(lote,dif,evitar),{modelTier:'default',signal,cache:false});
+  const qs=(r&&Array.isArray(r.questoes)?r.questoes:[]).filter(okIA).slice(0,lote.itens.length);
+  if(!qs.length)throw{code:'invalid_json'};
+  const d=discBy(lote.s);
+  return qs.map((x,i)=>{const it=+x.item;const t=lote.itens[Number.isInteger(it)&&it>=1&&it<=lote.itens.length?it-1:i]||lote.itens[0];
+    const df=['facil','medio','dificil'].includes(x.dificuldade)?x.dificuldade:(dif==='misto'?'medio':dif);
+    return{id:`ia-${ts}-${li}-${i}`,disciplina:d.nome,sigla:lote.s,topico:t,tipo:'multipla_escolha',dificuldade:df,texto:'',texto_ia:lote.s==='LP'&&typeof x.texto==='string'?x.texto.trim():'',
+      enunciado:String(x.enunciado),alternativas:x.alternativas.map(a=>String(a).replace(/^\s*[A-E][).]\s*/,'')),gabarito:String(x.gabarito).trim().toUpperCase(),
+      base_legal:String(x.base_legal||''),comentario:String(x.comentario||''),armadilha:String(x.armadilha||''),origem:'Gerada por IA em '+fmtD(hoje()),fonte_tipo:'ia',revisada:false,banca_estilo:'Igeduc'}});
+}
+function rIA(){
+  const pre=S._iaPre||{};S._iaPre=null;
+  const ini={n:pre.n||(pre.t?10:20),escopo:pre.escopo||(pre.t?'topico':pre.s?'disciplina':'edital'),modo:pre.modo||'treino',s:pre.s||'LP',t:pre.t||''};
+  const radio=(nome,val,lab,sub,chk)=>`<label><input type="radio" name="${nome}" value="${val}" ${chk?'checked':''}> <span>${lab}${sub?`<br><small>${sub}</small>`:''}</span></label>`;
+  $('#ia-box').innerHTML=`<div class="plan"><form class="card" id="fia"><h2>Questões com IA no estilo Igeduc</h2>
+  ${S.sample?'':`<p class="note">${foraDoClaude()?'A geração com IA só funciona quando a plataforma é aberta dentro do Claude. Nesta versão, use o banco de questões em Prova completa e Treino.':'A IA não está disponível nesta visualização. Abra a plataforma no Claude, conectado à sua conta, e autorize o uso quando for pedido.'}</p>`}
+  <p class="muted">A IA cria questões inéditas de cinco alternativas, marcadas com disciplina e tópico do Anexo II. Em Legislação Municipal e Conhecimentos Regionais, ela só usa o texto das leis e os dados oficiais carregados na plataforma. Nenhuma passa por revisão humana.</p>
+  <label>Quantas questões</label><div class="opts big">${[10,20,60].map(n=>radio('ia-n',n,String(n),'',ini.n===n)).join('')}</div>
+  <label>Conteúdo</label><div class="opts">${radio('ia-esc','edital','Edital completo','todas as disciplinas, na proporção da prova',ini.escopo==='edital')}${radio('ia-esc','disciplina','Uma disciplina','tópicos variados dela',ini.escopo==='disciplina')}${radio('ia-esc','topico','Um tópico','só o tópico escolhido',ini.escopo==='topico')}</div>
+  <div id="ia-sel"><label for="ia-disc">Disciplina</label><select id="ia-disc">${D().map(d=>`<option value="${d.sigla}" ${ini.s===d.sigla?'selected':''}>${esc(d.nome)}</option>`).join('')}</select>
+  <div id="ia-topw"><label for="ia-top">Tópico do Anexo II</label><select id="ia-top"></select></div></div>
+  <label>Como responder</label><div class="opts">${radio('ia-modo','treino','Treino','correção logo após cada resposta',ini.modo==='treino')}${radio('ia-modo','simulado','Simulado','cronômetro de 4 min por questão, gabarito no fim',ini.modo==='simulado')}</div>
+  <label for="ia-dif">Dificuldade</label><select id="ia-dif"><option value="misto">Variada</option><option value="medio">Média</option><option value="facil">Fácil</option><option value="dificil">Difícil</option></select>
+  <p class="small" id="ia-aviso"></p>
+  <div class="row"><button class="pri" type="submit" id="ia-go" ${S.sample?'':'disabled'}>Gerar questões</button><button type="button" id="ia-stop" hidden>Parar</button></div>
+  <div id="ia-pw" hidden style="margin-top:10px"><div class="bar"><i class="anim" id="ia-pb"></i></div></div><p id="ia-st" class="small muted"></p></form>
+  <div class="card"><h3>Suas questões de IA</h3><p class="small muted">${(S.data.ia||[]).length} guardadas (até ${IA_MAX}; as mais antigas saem primeiro).</p><div class="row"><button id="ia-tr" ${(S.data.ia||[]).length?'':'disabled'}>Treinar todas</button></div>
+  <p class="small muted" style="margin-top:14px">Cada lote de até 5 questões é um pedido ao Claude e conta no limite de uso de quem gera. 60 questões levam alguns minutos.</p></div></div>`;
+  const f=$('#fia'),disc=$('#ia-disc'),top=$('#ia-top');
+  const val=n=>(f.querySelector(`input[name="${n}"]:checked`)||{}).value;
+  const fillTop=()=>{const ts=S.DATA.edital.topicos[disc.value];top.innerHTML=ts.map(t=>`<option ${ini.t===t?'selected':''}>${esc(t)}</option>`).join('')};
+  const atual=()=>{const esc_=val('ia-esc'),n=+val('ia-n'),s=disc.value,t=top.value;
+    $('#ia-sel').hidden=esc_==='edital';$('#ia-topw').hidden=esc_!=='topico';
+    let msg='',bloq=false;
+    if(esc_==='topico'&&SEM_FONTE(t)){msg='Sem fonte oficial carregada para este tópico: a IA não vai gerar questões para não inventar conteúdo.';bloq=true}
+    else if(esc_==='disciplina'&&!topicosIA(s).length){msg='Esta disciplina não tem tópico com fonte oficial carregada.';bloq=true}
+    else{const lotes=planoIA(n,esc_,s,t).length;const min=Math.max(1,Math.round(Math.ceil(lotes/3)*0.7));
+      const b=esc_==='topico'?baseLei(s,t):null;
+      msg=`${lotes} ${lotes===1?'lote':'lotes'} de pedidos à IA, cerca de ${min} min.`+(b?' Fonte usada: '+b.titulo+'.':esc_!=='topico'&&['LM','CR'].includes(s)&&esc_==='disciplina'?' Só os textos oficiais carregados.':'')
+        +(val('ia-modo')==='simulado'?` Simulado de ${n*4} min${n===60&&esc_==='edital'?', com nota de 0 a 100 pelos pesos do edital':''}.`:'')}
+    $('#ia-aviso').textContent=msg;$('#ia-go').disabled=!S.sample||bloq};
+  disc.onchange=()=>{ini.t='';fillTop();atual()};top.onchange=atual;f.querySelectorAll('input[type=radio]').forEach(r=>r.onchange=atual);
+  fillTop();atual();
+  $('#ia-tr').onclick=()=>{S.sess={tipo:'treino',fila:shuffle(S.data.ia).map(q=>q.id),i:0,resp:{},titulo:'Questões de IA'};guardaSess();go('treino')};
+  let ctl=null;$('#ia-stop').onclick=()=>{ctl?.abort();$('#ia-st').textContent='Parando…'};
+  f.onsubmit=async e=>{e.preventDefault();if(!S.sample)return;
+    const n=+val('ia-n'),esc_=val('ia-esc'),modo=val('ia-modo'),dif=$('#ia-dif').value,s=disc.value,t=top.value;
+    const lotes=planoIA(n,esc_,s,t);const ts=Date.now();const res=[];let prox=0,feitos=0,falhas=0,fatal=null;
+    ctl=new AbortController();const sig=ctl.signal;
+    $('#ia-go').disabled=true;$('#ia-stop').hidden=false;$('#ia-pw').hidden=false;
+    const prog=()=>{const g=res.flat().filter(Boolean).length;$('#ia-pb').style.width=Math.round(feitos/lotes.length*100)+'%';$('#ia-st').textContent=`Gerando… ${g} de ${n} questões prontas (${feitos} de ${lotes.length} lotes)${falhas?`, ${falhas} ${falhas===1?'lote falhou':'lotes falharam'}`:''}.`};
+    prog();
+    const evitarDe=L=>{const ja=(S.data.ia||[]).concat(res.flat().filter(Boolean)).filter(q=>q.sigla===L.s&&L.itens.includes(q.topico));return ja.slice(-12).map(q=>q.enunciado.replace(/\s+/g,' ').slice(0,120))};
+    const worker=async()=>{while(prox<lotes.length&&!sig.aborted){const li=prox++;const L=lotes[li];
+      for(let tent=0;tent<2&&!sig.aborted;tent++){
+        try{res[li]=await gerarLoteIA(L,li,ts,dif,sig,evitarDe(L));break}
+        catch(err){if(sig.aborted)break;if(err&&(err.code==='not_granted'||err.code==='sampling_disabled')){fatal=err;ctl.abort();break}if(tent===1)falhas++}}
+      feitos++;prog()}};
+    await Promise.all([worker(),worker(),worker()]);
+    const novas=res.flat().filter(Boolean);
+    const stb=$('#ia-stop');if(stb)stb.hidden=true;
+    if(fatal){$('#ia-st').textContent=iaErro(fatal);S.sample=null;const b=$('#ia-go');if(b)b.disabled=true;return}
+    if(!novas.length){$('#ia-st').textContent=sig.aborted?'Geração interrompida antes de ficar pronta alguma questão.':'A IA não devolveu questões válidas. Tente de novo.';const b=$('#ia-go');if(b)b.disabled=false;return}
+    S.data.ia=(S.data.ia||[]).concat(novas).slice(-IA_MAX);save();S._byid=null;
+    const tit=esc_==='edital'?(n===60?'Prova completa com IA':'Edital com IA'):esc_==='disciplina'?discBy(s).nome+' com IA':'Tópico com IA';
+    if(modo==='simulado')S.sess={tipo:'prova',ids:novas.map(q=>q.id),resp:{},duv:{},i:0,ini:Date.now(),fim:Date.now()+novas.length*4*60e3,titulo:tit,ia:true};
+    else S.sess={tipo:'treino',fila:novas.map(q=>q.id),i:0,resp:{},titulo:tit};
+    guardaSess();go(modo==='simulado'?'prova':'treino');
+  };
 }
 
 /* ---------- progresso ---------- */
@@ -734,7 +820,7 @@ function rProg(){
   <div class="card"><h3>Revisão</h3><p>${err.length} questões erradas na última tentativa.</p><div class="row"><button class="pri" id="pg-err" ${err.length?'':'disabled'}>Treinar as erradas</button></div>
   <h3 style="margin-top:16px">Cópia de segurança</h3><p class="small muted">${S.remote?'Seu progresso já fica salvo na sua conta. ':''}Copie o backup para guardar em outro lugar (por exemplo, numa pasta do seu Mac) ou cole um backup para restaurar.</p>
   <div class="row"><button id="pg-cp">Copiar backup</button><button id="pg-rs">Restaurar backup</button></div><textarea id="pg-tx" rows="3" hidden placeholder="Cole aqui o backup e clique em Restaurar backup de novo"></textarea><p class="small" id="pg-msg"></p>
-  ${foraDoClaude()?`<h3 style="margin-top:16px">Enviar à coordenação</h3><p class="small muted">Manda um resumo do seu desempenho (acertos por disciplina, provas, plano) para quem acompanha a turma.${S.data.ultimoEnvio?' Último envio: '+new Date(S.data.ultimoEnvio).toLocaleString('pt-BR')+'.':''}</p><div class="row"><button id="pg-env" ${S.data.perfil?'':'disabled'}>Enviar meu progresso</button></div><p class="small" id="pg-env-msg">${S.data.perfil?'':'Faça o cadastro para poder enviar.'}</p>`:''}
+  ${foraDoClaude()?`<h3 style="margin-top:16px">Enviar à coordenação</h3><p class="small muted">O resultado de cada prova completa já vai sozinho. Use o botão para mandar também o resumo dos treinos (acertos por disciplina, provas, plano).${S.data.ultimoEnvio?' Último envio: '+new Date(S.data.ultimoEnvio).toLocaleString('pt-BR')+'.':''}</p><div class="row"><button id="pg-env" ${S.data.perfil?'':'disabled'}>Enviar meu progresso</button></div><p class="small" id="pg-env-msg">${S.data.perfil?'':'Faça o cadastro para poder enviar.'}</p>`:''}
   <p class="small muted">${S.data.perfil?`Cadastro: ${esc(S.data.perfil.nome)}. <a href="#cadastro">Editar</a>`:'<a href="#cadastro">Fazer cadastro</a>'}</p></div></div>`;
   const env=$('#pg-env');if(env)env.onclick=async()=>{env.disabled=true;$('#pg-env-msg').textContent='Enviando…';
     try{await enviarFormspree(Object.assign({_subject:'GCM Parnaíba: progresso de '+S.data.perfil.nome,tipo:'progresso',data:new Date().toLocaleString('pt-BR')},dadosPessoa(),resumoProgresso()));
